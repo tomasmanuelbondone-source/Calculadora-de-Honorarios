@@ -45,8 +45,9 @@ a{color:var(--ac)}
 .sum-v{font-weight:600;white-space:nowrap}
 .printbtn{display:block;margin-top:12px;background:var(--wh);border:1px solid var(--ac-bd);color:var(--ac-tx);border-radius:var(--r);padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--f)}
 .printbtn:hover{background:var(--ac-bg)}
+.sumactions{display:flex;gap:10px;flex-wrap:wrap}
 @media print{
-  .topbar,.lead,.tabs,.card,.foot,.printbtn{display:none !important}
+  .topbar,.lead,.tabs,.card,.foot,.printbtn,.sumactions{display:none !important}
   body,.wrap{padding:0;margin:0;background:#fff}
   .sumcard{box-shadow:none;border:1px solid #999;background:#fff}
 }
@@ -180,7 +181,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Resumen general</div>
     <div class="chint">Vista consolidada de todos los rubros calculados más abajo. Cada uno puede corresponder a una parte distinta del proceso.</div>
     <div id="v-resumen"></div>
-    <button class="printbtn" onclick="window.print()">🖶 Imprimir resumen</button>
+    <div class="sumactions"><button class="printbtn" onclick="window.print()">🖶 Imprimir resumen</button><button class="printbtn" onclick="nuevoCaso()">↺ Nuevo caso</button></div>
   </div>
   <div class="card">
     <div class="ctit">Datos base</div>
@@ -309,7 +310,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Resumen general</div>
     <div class="chint">Vista consolidada de todos los rubros calculados más abajo. Cada uno puede corresponder a una parte distinta del proceso.</div>
     <div id="n-resumen"></div>
-    <button class="printbtn" onclick="window.print()">🖶 Imprimir resumen</button>
+    <div class="sumactions"><button class="printbtn" onclick="window.print()">🖶 Imprimir resumen</button><button class="printbtn" onclick="nuevoCaso()">↺ Nuevo caso</button></div>
   </div>
   <div class="card">
     <div class="ctit">Datos base</div>
@@ -771,6 +772,7 @@ function updResumen(p){
     '<div class="sum-row"><span class="sum-l">Aportes Ley 6468 (1%)</span><span class="sum-v">'+fmt(r.aporte1||0)+'</span></div>'+
     '<div class="sum-row total"><span class="sum-l">Total general (todos los rubros)</span><span class="sum-v">'+fmt(granTotal)+'</span></div>';
   ge(p+'-resumen').innerHTML=html;
+  guardarCaso();
 }
 
 function upd(p){
@@ -789,6 +791,7 @@ function swTab(t){
   document.querySelectorAll('.pnl').forEach(function(d){d.classList.remove('on');});
   document.querySelector('[onclick="swTab(\''+t+'\')"]').classList.add('on');
   ge(t==='v'?'pv':'pn').classList.add('on');
+  guardarCaso();
 }
 function setSc(p,sc){
   scenario[p]=sc;
@@ -933,6 +936,71 @@ async function autoJusUE(){
   }
 }
 
+/* Guardado automático del caso en este navegador (el jus y la UE no se guardan: se consultan al abrir) */
+var CASO_KEY='calc-honorarios-caso-v1';
+var SLIDERS_DEF={a:{bsl:20,csl:22.5},d:{bsl:30,csl:22.5}};
+function guardarCaso(){
+  try{
+    var s={tab:ge('pn').classList.contains('on')?'n':'v'};
+    ['v','n'].forEach(function(p){
+      s[p]={
+        capact:ge(p+'-capact').value, dem:ge(p+'-dem').value,
+        sc:scenario[p], etapas:etapas[p], peritos:peritos[p], pcnt:pcnt[p],
+        c104:ge(p+'-a-104').checked,
+        bsl:{a:ge(p+'-a-bsl').value, d:ge(p+'-d-bsl').value},
+        csl:{a:ge(p+'-a-csl').value, d:ge(p+'-d-csl').value}
+      };
+    });
+    localStorage.setItem(CASO_KEY,JSON.stringify(s));
+  }catch(e){}
+}
+function setEscenarioUI(p,sc){
+  scenario[p]=sc;
+  ['parcial','total','rechazo'].forEach(function(x){ge(p+'-sc-'+x).classList.toggle('on',x===sc);});
+  ge(p+'-info').textContent=INFO[p][sc];
+}
+function restaurarCaso(){
+  try{
+    var s=JSON.parse(localStorage.getItem(CASO_KEY)||'null');
+    if(!s) return;
+    ['v','n'].forEach(function(p){
+      var d=s[p]; if(!d) return;
+      ge(p+'-capact').value=d.capact||'0';
+      ge(p+'-dem').value=d.dem||'0';
+      if(INFO[p][d.sc]) setEscenarioUI(p,d.sc);
+      if(d.etapas&&d.etapas.a&&d.etapas.d) etapas[p]=d.etapas;
+      if(Array.isArray(d.peritos)){
+        peritos[p]=d.peritos.filter(function(x){return TIPOS[x.tipo];});
+        pcnt[p]=Math.max(d.pcnt||1,peritos[p].reduce(function(m,x){return Math.max(m,x.id);},0)+1);
+      }
+      var c=ge(p+'-a-104'); c.checked=!!d.c104; c.closest('label').classList.toggle('on',c.checked);
+      ['a','d'].forEach(function(side){
+        if(d.bsl&&d.bsl[side]!=null) ge(p+'-'+side+'-bsl').value=d.bsl[side];
+        if(d.csl&&d.csl[side]!=null) ge(p+'-'+side+'-csl').value=d.csl[side];
+      });
+    });
+    if(s.tab==='n') swTab('n');
+  }catch(e){}
+}
+function nuevoCaso(){
+  if(!confirm('¿Empezar un caso nuevo? Se borran los datos cargados (el jus y la UE se mantienen).')) return;
+  ['v','n'].forEach(function(p){
+    ge(p+'-capact').value='0';
+    ge(p+'-dem').value='0';
+    etapas[p]={a:{e1:1,e2:1,e3:1,e4:1},d:{e1:1,e2:1,e3:1,e4:1}};
+    peritos[p]=[]; pcnt[p]=1;
+    var c=ge(p+'-a-104'); c.checked=false; c.closest('label').classList.remove('on');
+    ['a','d'].forEach(function(side){
+      ge(p+'-'+side+'-bsl').value=SLIDERS_DEF[side].bsl;
+      ge(p+'-'+side+'-csl').value=SLIDERS_DEF[side].csl;
+    });
+    setEscenarioUI(p,'parcial');
+  });
+  try{ localStorage.removeItem(CASO_KEY); }catch(e){}
+  upd('v'); upd('n');
+}
+
+restaurarCaso();
 upd('v'); upd('n');
 autoJusUE();
 </script>
