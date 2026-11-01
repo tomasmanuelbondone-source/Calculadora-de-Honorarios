@@ -46,10 +46,18 @@ a{color:var(--ac)}
 .printbtn{display:block;margin-top:12px;background:var(--wh);border:1px solid var(--ac-bd);color:var(--ac-tx);border-radius:var(--r);padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--f)}
 .printbtn:hover{background:var(--ac-bg)}
 .sumactions{display:flex;gap:10px;flex-wrap:wrap}
+.print-only{display:none}
 @media print{
   .topbar,.lead,.tabs,.card,.foot,.printbtn,.sumactions{display:none !important}
   body,.wrap{padding:0;margin:0;background:#fff}
   .sumcard{box-shadow:none;border:1px solid #999;background:#fff}
+  .sumcard .ctit,.sumcard .chint{display:none}
+  .print-only{display:block !important}
+  .print-title{font-weight:700;font-size:16px;margin-bottom:10px;color:#000}
+  .print-sub{font-weight:700;font-size:13px;margin:6px 0 4px;color:#000;text-transform:uppercase;letter-spacing:.04em}
+  .print-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;color:#000}
+  .print-tbl th,.print-tbl td{border:1px solid #999;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}
+  .print-tbl th{width:30%;background:#f1f1f1;font-weight:700}
 }
 .sum-row.total .sum-v{font-size:19px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -180,6 +188,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
   <div class="sumcard">
     <div class="ctit">Resumen general</div>
     <div class="chint">Vista consolidada de todos los rubros calculados más abajo. Cada uno puede corresponder a una parte distinta del proceso.</div>
+    <div class="print-only" id="v-print"></div>
     <div id="v-resumen"></div>
     <div class="sumactions"><button class="printbtn" onclick="window.print()">🖶 Imprimir resumen</button><button class="printbtn" onclick="nuevoCaso()">↺ Nuevo caso</button></div>
   </div>
@@ -309,6 +318,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
   <div class="sumcard">
     <div class="ctit">Resumen general</div>
     <div class="chint">Vista consolidada de todos los rubros calculados más abajo. Cada uno puede corresponder a una parte distinta del proceso.</div>
+    <div class="print-only" id="n-print"></div>
     <div id="n-resumen"></div>
     <div class="sumactions"><button class="printbtn" onclick="window.print()">🖶 Imprimir resumen</button><button class="printbtn" onclick="nuevoCaso()">↺ Nuevo caso</button></div>
   </div>
@@ -658,6 +668,8 @@ function updRes(p,side){
   var hon=honSinFactor*factor+add104;
   var honBruto=raw*factor+add104;
   results[p][side]=hon;
+  results[p].det=results[p].det||{};
+  results[p].det[side]={base:base,baseUE:baseUE,tramo:tramo.label,tramoMin:tramo.min,pct:critValRaw,factor:factor,add104:add104,inc:(p==='n'?getBaseRange(p,side).inc:0)};
   var cls=side==='a'?'ac':'dm';
   var pw=pisoAct?'<span class="bwarn">⚠ piso 20 jus</span>':'';
   var fw=factor<1?'<span class="bwarn">Art.97 · '+Math.round(factor*100)+'%</span>':'';
@@ -772,8 +784,40 @@ function updResumen(p){
     '<div class="sum-row"><span class="sum-l">Aportes Ley 6468 (1%)</span><span class="sum-v">'+fmt(r.aporte1||0)+'</span></div>'+
     '<div class="sum-row total"><span class="sum-l">Total general (todos los rubros)</span><span class="sum-v">'+fmt(granTotal)+'</span></div>';
   ge(p+'-resumen').innerHTML=html;
+  ge(p+'-print').innerHTML=htmlImpresion(p);
   guardarCaso();
 }
+
+var ESC_NOMBRE={parcial:'Acogimiento parcial',total:'Acogimiento total',rechazo:'Rechazo'};
+function htmlImpresion(p){
+  var det=(results[p]&&results[p].det)||{};
+  var ley=(p==='n')?'CA Nuevo · Ley 11.042':'CA Viejo · Ley 9459';
+  var fila=function(k,v){return '<tr><th>'+k+'</th><td>'+v+'</td></tr>';};
+  var lado=function(side,nombre){
+    var d=det[side]; if(!d) return '';
+    var base='Base regulatoria '+fmt(d.base)+' ('+fp1(d.baseUE)+' UE'+(d.inc?' · art. 30 inc. '+d.inc:'')+')';
+    var esc='escala art. 36: '+d.tramo+' (mínimo '+d.tramoMin+'%) · porcentaje aplicado '+fp1(d.pct)+'%';
+    var etp='etapas cumplidas (art. 97): '+Math.round(d.factor*100)+'%';
+    var adic=d.add104?' · +3 jus (art. 104 inc. 5)':'';
+    return fila(nombre,base+'<br>'+esc+'<br>'+etp+adic);
+  };
+  return '<div class="print-title">Calculadora de costas y honorarios · Proceso laboral · Córdoba</div>'+
+    '<table class="print-tbl">'+
+      fila('Ley aplicada',ley)+
+      fila('Escenario',ESC_NOMBRE[scenario[p]]||scenario[p])+
+      fila('Capital actualizado',fmt(gv(p+'-capact')))+
+      fila('Demanda actualizada',fmt(gv(p+'-dem')))+
+      fila('Jus / UE',fmt(gv(p+'-jus'))+' / '+fmt(gv(p+'-ue')))+
+      lado('a','Abogado actor')+
+      lado('d','Abogado demandada')+
+      fila('Fecha de impresión','<span class="print-fecha"></span>')+
+    '</table>'+
+    '<div class="print-sub">Resumen general</div>';
+}
+window.addEventListener('beforeprint',function(){
+  var hoy=new Date().toLocaleDateString('es-AR');
+  [].forEach.call(document.querySelectorAll('.print-fecha'),function(e){e.textContent=hoy;});
+});
 
 function upd(p){
   ['a','d'].forEach(function(s){
