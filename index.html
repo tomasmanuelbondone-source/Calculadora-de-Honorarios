@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#F7F8FA;--wh:#fff;--s2:#F1F3F5;
-  --bd:#E4E7EB;--tx:#22262B;--tx2:#667085;--tx3:#7A8699;
+  --bd:#E4E7EB;--tx:#22262B;--tx2:#667085;--tx3:#98A2B3;
   --ac:#2272C7;--ac-bg:#EBF5FF;--ac-bd:#8FCBFF;--ac-tx:#1863A8;
   --ok:#2F9E44;--ok-bg:#EBFBEE;--ok-bd:#8CE99A;--ok-tx:#2B8A3E;
   --wa-bg:#FFF7E0;--wa-bd:#FFD968;--wa-tx:#A6650B;
@@ -23,12 +23,12 @@ a{color:var(--ac)}
 .t1{font-size:17px;font-weight:700}
 .t2{font-size:12px;opacity:.8;margin-top:3px}
 .jp{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:7px 16px;font-size:12px;text-align:right;max-width:260px}
-.jp .jl{opacity:.85;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.jp .jl{opacity:.75;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
 .jp .jv{font-weight:700;font-size:13px}
 .jp-btn{margin-top:7px;width:100%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--f)}
 .jp-btn:hover{background:rgba(255,255,255,.32)}
 .jp-btn:disabled{opacity:.65;cursor:default}
-.jp-status{font-size:11px;margin-top:5px;opacity:.9;line-height:1.4}
+.jp-status{font-size:10px;margin-top:5px;opacity:.9;line-height:1.4}
 .wrap{max-width:920px;margin:0 auto;padding:22px 16px 40px}
 .lead{background:var(--wh);border:1px solid var(--bd);border-radius:var(--rl);box-shadow:var(--sh);padding:14px 20px;font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:18px}
 .tabs{background:var(--s2);border:1px solid var(--bd);border-radius:13px;padding:4px;display:inline-flex;gap:4px;margin-bottom:20px}
@@ -37,10 +37,10 @@ a{color:var(--ac)}
 .pnl{display:none}.pnl.on{display:block}
 .card{background:var(--wh);border:1px solid var(--bd);border-radius:var(--rl);box-shadow:var(--sh);padding:18px 22px;margin-bottom:16px}
 .ctit{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
-.chint{font-size:13px;color:var(--tx2);margin-bottom:14px;line-height:1.5}
+.chint{font-size:12px;color:var(--tx2);margin-bottom:14px;line-height:1.5}
 .sumcard{background:linear-gradient(135deg,#EBF5FF 0%,#F4F1FF 100%);border:1px solid var(--ac-bd);border-radius:var(--rl);box-shadow:var(--sh);padding:18px 22px;margin-bottom:16px}
 .sum-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;color:var(--tx2)}
-.sum-row.sub{padding-left:16px;font-size:12.5px;color:var(--tx2)}
+.sum-row.sub{padding-left:16px;font-size:11.5px;color:var(--tx3)}
 .sum-row.total{border-top:1px solid var(--ac-bd);margin-top:6px;padding-top:12px;font-weight:700;font-size:14.5px;color:var(--ac-tx)}
 .sum-v{font-weight:600;white-space:nowrap}
 .printbtn{display:block;margin-top:12px;background:var(--wh);border:1px solid var(--ac-bd);color:var(--ac-tx);border-radius:var(--r);padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--f)}
@@ -66,7 +66,7 @@ a{color:var(--ac)}
 .fld label{font-size:12px;color:var(--tx2);font-weight:600}
 .fld input,.fld select{border:1px solid var(--bd);border-radius:var(--r);padding:9px 11px;font-size:14px;font-family:var(--f);color:var(--tx);background:var(--wh);width:100%}
 .fld input:focus,.fld select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-bg)}
-.fld .hint{font-size:12.5px;line-height:1.45;color:var(--tx2)}
+.fld .hint{font-size:11px;color:var(--tx3)}
 .sc-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .sb{padding:8px 16px;border:1px solid var(--bd);border-radius:var(--r);background:none;cursor:pointer;font-size:13px;color:var(--tx2);font-family:var(--f);font-weight:600;transition:background .15s,border-color .15s}
 .sb:hover{background:var(--s2)}
@@ -83,7 +83,7 @@ a{color:var(--ac)}
 .msec{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--bd)}
 .msec:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
 .mlbl{font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
-.mhint{font-size:12.5px;color:var(--tx2);margin-bottom:8px;line-height:1.5}
+.mhint{font-size:11px;color:var(--tx3);margin-bottom:8px;line-height:1.5}
 .egrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
 .ei{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:8px 10px;cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
 .ei:hover{border-color:var(--tx3)}
@@ -103,7 +103,7 @@ a{color:var(--ac)}
 .badge-ac{font-size:12px;font-weight:700;color:var(--ac-tx);background:var(--ac-bg);border:1px solid var(--ac-bd);border-radius:20px;padding:2px 9px}
 .badge-ok{font-size:12px;font-weight:700;color:var(--ok-tx);background:var(--ok-bg);border:1px solid var(--ok-bd);border-radius:20px;padding:2px 9px}
 input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
-.slends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx2);margin-top:2px}
+.slends{display:flex;justify-content:space-between;font-size:10px;color:var(--tx3);margin-top:2px}
 .base-result{background:var(--ac-bg);border:1px solid var(--ac-bd);border-radius:var(--r);padding:8px 12px;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
 .br-lbl{font-size:11px;color:var(--ac-tx)}
 .br-val{font-size:15px;font-weight:700;color:var(--ac-tx)}
@@ -123,13 +123,13 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
 .letras summary:before{content:'🔤 Ver en letras';}
 .letras[open] summary:before{content:'🔤 Ocultar letras';}
 .letras-txt{font-size:12px;color:var(--tx);background:rgba(255,255,255,.6);border-radius:var(--r);padding:7px 10px;line-height:1.5;margin-top:5px}
-.bwarn{display:inline-flex;align-items:center;background:var(--wa-bg);color:var(--wa-tx);font-size:11px;padding:2px 7px;border-radius:20px;font-weight:700;border:1px solid var(--wa-bd)}
+.bwarn{display:inline-flex;align-items:center;background:var(--wa-bg);color:var(--wa-tx);font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;border:1px solid var(--wa-bd)}
 .ctbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
-.ctbl th{text-align:left;color:var(--tx3);font-weight:600;padding:4px 5px;border-bottom:1px solid var(--bd);font-size:11px;text-transform:uppercase}
+.ctbl th{text-align:left;color:var(--tx3);font-weight:600;padding:4px 5px;border-bottom:1px solid var(--bd);font-size:10px;text-transform:uppercase}
 .ctbl td{padding:5px 5px;border-bottom:1px solid var(--bd)}
 .ctbl tr:last-child td{border-bottom:none}
 .ctbl tr.sel td{font-weight:700;background:var(--s2)}
-.ptxt{font-size:11px;color:var(--wa-tx);font-weight:700}
+.ptxt{font-size:10px;color:var(--wa-tx);font-weight:700}
 .pblock{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}
 .ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .pname{font-size:13px;font-weight:700}
@@ -196,17 +196,17 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:11.5px;color:var(--tx2)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo con el <a href="https://claude.ai/artifact/1WmCfddtdD7nCi4vVnPg9V" target="_blank" rel="noopener">Actualizador Manzanelli</a>.<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo con el <a href="https://claude.ai/artifact/1WmCfddtdD7nCi4vVnPg9V" target="_blank" rel="noopener">Actualizador Manzanelli</a>.<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
       <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> · <a href="https://claude.ai/artifact/5LVGxhmjgD1QMyf9ybSAFB" target="_blank" rel="noopener">Actualizador SEREN</a></span></div>
     </div>
     <div class="g2">
       <div class="fld">
-        <label>Valor del jus ($) <span style="font-weight:400;font-size:11.5px;color:var(--tx2)">· actualizar c/mes</span></label>
+        <label>Valor del jus ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
         <input type="text" inputmode="decimal" id="v-jus" value="51345.90" oninput="upd('v');updJus('v')">
         <span class="hint"><a href="https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/JUSyUnidadEconomica/1" target="_blank">ver TSJ</a></span>
       </div>
       <div class="fld">
-        <label>Valor de la Unidad Económica — UE ($) <span style="font-weight:400;font-size:11.5px;color:var(--tx2)">· actualizar c/mes</span></label>
+        <label>Valor de la Unidad Económica — UE ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
         <input type="text" inputmode="decimal" id="v-ue" value="13532900.17" oninput="upd('v');updJus('v')">
         <span class="hint">Define el tramo de la escala de mínimos del art. 36</span>
       </div>
@@ -326,17 +326,17 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:11.5px;color:var(--tx2)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo con el <a href="https://claude.ai/artifact/1WmCfddtdD7nCi4vVnPg9V" target="_blank" rel="noopener">Actualizador Manzanelli</a>.<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo con el <a href="https://claude.ai/artifact/1WmCfddtdD7nCi4vVnPg9V" target="_blank" rel="noopener">Actualizador Manzanelli</a>.<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
       <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> · <a href="https://claude.ai/artifact/5LVGxhmjgD1QMyf9ybSAFB" target="_blank" rel="noopener">Actualizador SEREN</a>.<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
     </div>
     <div class="g2">
       <div class="fld">
-        <label>Valor del jus ($) <span style="font-weight:400;font-size:11.5px;color:var(--tx2)">· actualizar c/mes</span></label>
+        <label>Valor del jus ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
         <input type="text" inputmode="decimal" id="n-jus" value="51345.90" oninput="upd('n');updJus('n')">
         <span class="hint"><a href="https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/JUSyUnidadEconomica/1" target="_blank">ver TSJ</a></span>
       </div>
       <div class="fld">
-        <label>Valor de la Unidad Económica — UE ($) <span style="font-weight:400;font-size:11.5px;color:var(--tx2)">· actualizar c/mes</span></label>
+        <label>Valor de la Unidad Económica — UE ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
         <input type="text" inputmode="decimal" id="n-ue" value="13532900.17" oninput="upd('n');updJus('n')">
         <span class="hint">Define el tramo de la escala de mínimos del art. 36</span>
       </div>
@@ -699,7 +699,7 @@ function updRes(p,side){
     '<table class="ctbl"><thead><tr><th>Criterio</th><th>Importe</th><th>Jus</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var isSel=Math.abs(r.fin-hon)<1;
-    h+='<tr'+(isSel?' class="sel"':'')+'><td>'+r.l+(r.piso?' <span class="ptxt">↑piso</span>':'')+'</td><td>'+fmt(r.fin)+(r.piso?'<br><span class="neg" style="font-size:11.5px">bruto: '+fmt(r.bruto)+'</span>':'')+'</td><td>'+fj2(r.jus)+'</td></tr>';
+    h+='<tr'+(isSel?' class="sel"':'')+'><td>'+r.l+(r.piso?' <span class="ptxt">↑piso</span>':'')+'</td><td>'+fmt(r.fin)+(r.piso?'<br><span class="neg" style="font-size:10px">bruto: '+fmt(r.bruto)+'</span>':'')+'</td><td>'+fj2(r.jus)+'</td></tr>';
   });
   h+='</tbody></table>';
   ge(p+'-'+side+'-res').innerHTML=h;
