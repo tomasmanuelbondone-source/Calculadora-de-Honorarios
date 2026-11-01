@@ -912,7 +912,29 @@ function limpiarNumero(str){
   });
 });
 
+var jusTocado=false;
+['v-jus','v-ue','n-jus','n-ue'].forEach(function(id){
+  ge(id).addEventListener('input',function(){ jusTocado=true; });
+});
+async function autoJusUE(){
+  var status=ge('jus-update-status');
+  try{
+    var r=await fetchJusUEDesdeApiPropia();
+    if(jusTocado) return;
+    ['v','n'].forEach(function(p){
+      ge(p+'-jus').value=r.jus;
+      ge(p+'-ue').value=r.ue;
+    });
+    upd('v'); upd('n');
+    updJus('v');
+    status.textContent='Actualizado automáticamente al '+r.periodo+' ✓';
+  }catch(e){
+    status.textContent='No se pudo consultar al TSJ: se usan los valores guardados en la página.';
+  }
+}
+
 upd('v'); upd('n');
+autoJusUE();
 </script>
 </body>
 </html>
