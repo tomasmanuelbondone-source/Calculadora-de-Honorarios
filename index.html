@@ -58,6 +58,10 @@ a{color:var(--ac)}
   .print-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;color:#000}
   .print-tbl th,.print-tbl td{border:1px solid #999;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}
   .print-tbl th{width:30%;background:#f1f1f1;font-weight:700}
+  .print-steps th{width:auto}
+  .print-steps td:first-child{width:24%;font-weight:700}
+  .print-steps .pi{text-align:right;white-space:nowrap}
+  .print-steps tr{page-break-inside:avoid}
 }
 .sum-row.total .sum-v{font-size:19px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -669,7 +673,11 @@ function updRes(p,side){
   var honBruto=raw*factor+add104;
   results[p][side]=hon;
   results[p].det=results[p].det||{};
-  results[p].det[side]={base:base,baseUE:baseUE,tramo:tramo.label,tramoMin:tramo.min,pct:critValRaw,factor:factor,add104:add104,inc:(p==='n'?getBaseRange(p,side).inc:0)};
+  results[p].det[side]={
+    base:base,baseUE:baseUE,ue:ue,jus:jus,tramo:tramo.label,tramoMin:tramo.min,pct:critValRaw,factor:factor,add104:add104,
+    inc:(p==='n'?getBaseRange(p,side).inc:0),baseDesc:descBase(p,side,getBaseRange(p,side)),
+    raw:raw,piso:piso,pisoAct:pisoAct,sinFactor:honSinFactor,conFactor:honSinFactor*factor,hon:hon
+  };
   var cls=side==='a'?'ac':'dm';
   var pw=pisoAct?'<span class="bwarn">⚠ piso 20 jus</span>':'';
   var fw=factor<1?'<span class="bwarn">Art.97 · '+Math.round(factor*100)+'%</span>':'';
@@ -716,7 +724,7 @@ function updPeritos(p){
     var ap=hon*t.aporte;
     var iva=per.iva?hon*0.21:0;
     totHon+=hon; totAp+=ap; totIva+=iva;
-    list.push({label:'Perito '+(idx+1)+' — '+t.label+' ('+pjus+' jus)', hon:hon});
+    list.push({label:'Perito '+(idx+1)+' — '+t.label+' ('+pjus+' jus)', hon:hon, pjus:pjus, jus:jus, aportePct:t.aporte, ap:ap, ivaOn:!!per.iva, iva:iva, nombre:'Perito '+(idx+1)+' — '+t.label});
     html+='<div class="pblock">'+
       '<div class="ptop"><span class="pname">Perito</span><span class="pbdg '+t.badge+'">'+t.label+(t.aporte>0?' · '+Math.round(t.aporte*100)+'%':' · sin aporte')+'</span></div>'+
       '<div class="pgrid">'+
@@ -764,6 +772,7 @@ function updTasas(p){
   results[p].aportes6468=ap*2;
   results[p].condena=total;
   results[p].condenaLabel=baseLabel;
+  results[p].tasaDet={baseLabel:baseLabel,base:total,tasaRaw:tasaRaw,tasaMin:tasaMin,tasa:tasa,apRaw:apRaw,apMin:apMin,ap:ap,esRechazo:esRechazo};
 }
 
 function updResumen(p){
@@ -789,17 +798,64 @@ function updResumen(p){
 }
 
 var ESC_NOMBRE={parcial:'Acogimiento parcial',total:'Acogimiento total',rechazo:'Rechazo'};
+function descBase(p,side,rb){
+  var art=(p==='n')?'Art. 30':'Art. 31';
+  if(rb.inc){
+    var propio='inc. '+rb.incPropio+(rb.incPropio===1?' (condena)':' (demanda − condena)')+': '+fmt(rb.bruta);
+    return art+' · '+propio+' · inc. 3 (50% de la demanda): '+fmt(rb.piso50)+' → rige el inc. '+rb.inc;
+  }
+  if(!rb.fixed){
+    var pct=gv(p+'-'+side+'-bsl');
+    return art+' · '+pct+'% de '+fmt(rb.ref)+' ('+rb.label+')';
+  }
+  return art+' · '+rb.label;
+}
 function htmlImpresion(p){
-  var det=(results[p]&&results[p].det)||{};
+  var r=results[p]||{};
+  var det=r.det||{};
   var ley=(p==='n')?'CA Nuevo · Ley 11.042':'CA Viejo · Ley 9459';
   var fila=function(k,v){return '<tr><th>'+k+'</th><td>'+v+'</td></tr>';};
-  var lado=function(side,nombre){
+  var tabla=function(titulo,filas){
+    return '<div class="print-sub">'+titulo+'</div><table class="print-tbl print-steps">'+
+      '<thead><tr><th>Concepto</th><th>Cómo se calcula</th><th class="pi">Importe</th></tr></thead><tbody>'+
+      filas.map(function(f){return '<tr><td>'+f[0]+'</td><td>'+f[1]+'</td><td class="pi">'+(f[2]||'')+'</td></tr>';}).join('')+
+      '</tbody></table>';
+  };
+  var abogado=function(side,nombre){
     var d=det[side]; if(!d) return '';
-    var base='Base regulatoria '+fmt(d.base)+' ('+fp1(d.baseUE)+' UE'+(d.inc?' · art. 30 inc. '+d.inc:'')+')';
-    var esc='escala art. 36: '+d.tramo+' (mínimo '+d.tramoMin+'%) · porcentaje aplicado '+fp1(d.pct)+'%';
-    var etp='etapas cumplidas (art. 97): '+Math.round(d.factor*100)+'%';
-    var adic=d.add104?' · +3 jus (art. 104 inc. 5)':'';
-    return fila(nombre,base+'<br>'+esc+'<br>'+etp+adic);
+    var mid=(d.tramoMin+25)/2;
+    var filas=[
+      ['Base regulatoria',d.baseDesc,fmt(d.base)],
+      ['Equivalencia en UE',fmt(d.base)+' ÷ '+fmt(d.ue)+' (UE) = '+fp1(d.baseUE)+' UE → escala art. 36: '+d.tramo+' (mínimo '+d.tramoMin+'%, máximo 25%)',''],
+      ['Porcentaje aplicado',fp1(d.pct)+'% sobre la base'+((p==='n'&&d.pct<mid-1e-9)?' (inferior al punto medio de '+fp1(mid)+'%: debe fundarse, art. 36)':''),''],
+      ['Honorario por porcentaje',fmt(d.base)+' × '+fp1(d.pct)+'%',fmt(d.raw)],
+      ['Piso de 20 jus','20 × '+fmt(d.jus)+' = '+fmt(d.piso)+(d.pisoAct?' → el honorario es menor: se aplica el piso':' → no se aplica (el honorario lo supera)'),fmt(d.sinFactor)],
+      ['Etapas cumplidas (art. 97)',fmt(d.sinFactor)+' × '+Math.round(d.factor*100)+'%',fmt(d.conFactor)]
+    ];
+    if(d.add104) filas.push(['Adicional art. 104 inc. 5','3 jus × '+fmt(d.jus)+' = '+fmt(d.add104),'+ '+fmt(d.add104)]);
+    filas.push(['<b>Honorario final</b>','= '+fj(d.hon/d.jus),'<b>'+fmt(d.hon)+'</b>']);
+    return tabla(nombre,filas);
+  };
+  var peritos=function(){
+    var list=r.peritosList||[]; if(!list.length) return '';
+    var filas=[];
+    list.forEach(function(pl){
+      filas.push([pl.nombre,pl.pjus+' jus × '+fmt(pl.jus),fmt(pl.hon)]);
+      if(pl.aportePct>0) filas.push(['&nbsp;&nbsp;↳ Aporte previsional',Math.round(pl.aportePct*100)+'% de '+fmt(pl.hon),fmt(pl.ap)]);
+      if(pl.ivaOn) filas.push(['&nbsp;&nbsp;↳ IVA','21% de '+fmt(pl.hon),fmt(pl.iva)]);
+    });
+    return tabla('Peritos',filas);
+  };
+  var tasas=function(){
+    var t=r.tasaDet; if(!t) return '';
+    var cmp=function(raw,min,txtMin){
+      return (raw<min)?' → menor al mínimo '+txtMin+' de '+fmt(min)+': se aplica el mínimo':' (mínimo '+txtMin+' de '+fmt(min)+': no se aplica)';
+    };
+    return tabla('Tasa de justicia y aportes',[
+      ['Base',t.esRechazo?'Demanda actualizada (en rechazo, la tasa y los aportes se calculan sobre la demanda)':t.baseLabel,fmt(t.base)],
+      ['Tasa de justicia','2% de '+fmt(t.base)+' = '+fmt(t.tasaRaw)+cmp(t.tasaRaw,t.tasaMin,'legal'),fmt(t.tasa)],
+      ['Aporte Ley 6468 (se computa una vez)','1% de '+fmt(t.base)+' = '+fmt(t.apRaw)+cmp(t.apRaw,t.apMin,'por parte'),fmt(t.ap)]
+    ]);
   };
   return '<div class="print-title">Calculadora de costas y honorarios · Proceso laboral · Córdoba</div>'+
     '<table class="print-tbl">'+
@@ -808,10 +864,12 @@ function htmlImpresion(p){
       fila('Capital actualizado',fmt(gv(p+'-capact')))+
       fila('Demanda actualizada',fmt(gv(p+'-dem')))+
       fila('Jus / UE',fmt(gv(p+'-jus'))+' / '+fmt(gv(p+'-ue')))+
-      lado('a','Abogado actor')+
-      lado('d','Abogado demandada')+
       fila('Fecha de impresión','<span class="print-fecha"></span>')+
     '</table>'+
+    abogado('a','Abogado actor — cómo se calcula')+
+    abogado('d','Abogado demandada — cómo se calcula')+
+    peritos()+
+    tasas()+
     '<div class="print-sub">Resumen general</div>';
 }
 window.addEventListener('beforeprint',function(){
