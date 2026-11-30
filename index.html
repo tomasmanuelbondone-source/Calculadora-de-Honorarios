@@ -1068,7 +1068,7 @@ function htmlImpresion(p){
       h+='<tr><td>'+mzEsc(x.desc||'Concepto')+'</td><td>'+C.fmtDMY(x.desde)+'</td><td class="pi">'+fmt(x.cap)+'</td><td class="pi">'+fmt(x.serenInt)+'</td><td class="pi">'+(x.base?fmt(x.base):'—')+'</td><td class="pi">'+(x.art?fmt(x.art)+(x.regla?' ('+x.regla+')':''):'—')+'</td><td class="pi"><b>'+fmt(x.total)+'</b></td></tr>';
     });
     if(a.filas.length>1) h+='<tr><td colspan="2"><b>Totales</b></td><td class="pi"><b>'+fmt(a.cap)+'</b></td><td class="pi"><b>'+fmt(a.serenInt)+'</b></td><td class="pi"><b>'+fmt(a.base)+'</b></td><td class="pi"><b>'+fmt(a.art)+'</b></td><td class="pi"><b>'+fmt(a.total)+'</b></td></tr>';
-    return h+'</tbody></table><p class="print-nota">Tramo Seren (hasta 05/03/2026): tasa pasiva más 2% mensual simple hasta el 31/12/2022 y 3% desde el 01/01/2023. Tramo art. 55 Ley 27.802 (desde 06/03/2026): sobre capital más tasa pasiva, tasa pasiva del BCRA acotada entre el piso (67% del techo) y el techo (CER más 3% anual).</p>';
+    return h+'</tbody></table><p class="print-nota"><b>Capital '+fmt(a.cap)+' · Total de intereses (Seren + art. 55) '+fmt(ManzCalc.r2(a.total-a.cap))+' · Total actualizado '+fmt(a.total)+'</b></p><p class="print-nota">Tramo Seren (hasta 05/03/2026): tasa pasiva más 2% mensual simple hasta el 31/12/2022 y 3% desde el 01/01/2023. Tramo art. 55 Ley 27.802 (desde 06/03/2026): sobre capital más tasa pasiva, tasa pasiva del BCRA acotada entre el piso (67% del techo) y el techo (CER más 3% anual).</p>';
   };
   var tasas=function(){
     var t=r.tasaDet; if(!t) return '';
@@ -1355,6 +1355,7 @@ function mzRecalcular(){
     mzStat('Intereses Seren (hasta 05/03/2026)',fmt(t(tot.serenInt)))+
     mzStat('Base del art. 55',fmt(t(tot.base)))+
     mzStat('Intereses art. 55 (desde 06/03/2026)',fmt(t(tot.art)))+
+    mzStat('Total de intereses (Seren + art. 55)',fmt(t(t(tot.total)-t(tot.cap))))+
     mzStat('Total actualizado Manzanelli',fmt(t(tot.total)),true);
   ge('manz-usar').disabled=!ok;
   mzGuardar();
@@ -1421,7 +1422,7 @@ function mzIniciar(){
     MZ.rows=[mzFila('','','')];
     ge('manz-corte').value=ManzCalc.fmtDMY(mzHoy());
   }
-  ge('manz-cobertura').textContent='Tasa pasiva de Córdoba desde el 01/01/2016 y serie del BCRA cargada hasta el '+ManzCalc.fmtDMY(MZ.E.lastData)+'. Para fechas posteriores la calculadora consulta al BCRA automáticamente.';
+  ge('manz-cobertura').textContent='Las tasas se actualizan solas: la tasa pasiva y el CER del BCRA (art. 55) se consultan automáticamente para la fecha de corte. La tasa pasiva de Córdoba del tramo Seren está completa desde el 01/01/2016.';
   ge('manz-filas').addEventListener('input',function(e){
     var inp=e.target, tr=inp.closest('tr'); if(!tr||!inp.dataset.f) return;
     var r=MZ.rows.filter(function(x){return String(x.id)===tr.dataset.id;})[0];
