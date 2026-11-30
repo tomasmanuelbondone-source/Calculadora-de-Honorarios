@@ -75,6 +75,8 @@ a{color:var(--ac)}
 .fld input,.fld select{border:1px solid var(--bd);border-radius:var(--r);padding:9px 11px;font-size:14px;font-family:var(--f);color:var(--tx);background:var(--wh);width:100%}
 .fld input:focus,.fld select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-bg)}
 .fld .hint{font-size:11px;color:var(--tx3)}
+.fld .hint.lrt-ok{color:var(--ok-tx,#2B8A3E);font-weight:600}
+.fld .hint.lrt-ok:empty{display:none}
 .sc-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .sb{padding:8px 16px;border:1px solid var(--bd);border-radius:var(--r);background:none;cursor:pointer;font-size:13px;color:var(--tx2);font-family:var(--f);font-weight:600;transition:background .15s,border-color .15s}
 .sb:hover{background:var(--s2)}
@@ -235,8 +237,8 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
-      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren»</span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a></span><span class="hint lrt-ok" id="v-capact-lrt"></span></div>
+      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a></span><span class="hint lrt-ok" id="v-dem-lrt"></span></div>
     </div>
     <div id="manz-slot-v">
       <details id="manz" class="manz">
@@ -463,8 +465,8 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
-      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a></span><span class="hint lrt-ok" id="n-capact-lrt"></span></div>
+      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a></span><span class="hint lrt-ok" id="n-dem-lrt"></span></div>
     </div>
     <div id="manz-slot-n"></div>
     <div id="seren-slot-n"></div>
@@ -1759,10 +1761,27 @@ function nuevoCaso(){
   upd('v'); upd('n');
 }
 
+/* Calculadora LRT (lrt.html): recibe el total que se manda con «Usar el total como …» */
+function lrtRecibir(){
+  var t=null;
+  try{ t=JSON.parse(localStorage.getItem('calc-lrt-transfer')||'null'); localStorage.removeItem('calc-lrt-transfer'); }catch(e){}
+  if(!t||!(t.total>0)||(t.destino!=='capact'&&t.destino!=='dem')||!(Date.now()-t.ts<10*60*1000)) return;
+  var p=mzPanel();
+  ge(p+'-'+t.destino).value=t.total.toFixed(2);
+  upd(p);
+  var m=ge(p+'-'+t.destino+'-lrt');
+  if(m){
+    m.textContent='✓ Cargado desde la calculadora LRT (Romero): '+fmt(t.total)+'.';
+    ge(p+'-'+t.destino).addEventListener('input',function(){ m.textContent=''; },{once:true});
+  }
+  ge(p+'-'+t.destino).scrollIntoView({block:'center'});
+}
+
 mzIniciar();
 srIniciar();
 restaurarCaso();
 upd('v'); upd('n');
+lrtRecibir();
 autoJusUE();
 </script>
 </body>

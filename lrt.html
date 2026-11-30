@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora LRT · Fallo Romero · Córdoba</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F8FA;--wh:#fff;--s2:#F1F3F5;
+  --bd:#E4E7EB;--tx:#22262B;--tx2:#667085;--tx3:#98A2B3;
+  --ac:#2272C7;--ac-bg:#EBF5FF;--ac-bd:#8FCBFF;--ac-tx:#1863A8;
+  --ok:#2F9E44;--ok-bg:#EBFBEE;--ok-bd:#8CE99A;--ok-tx:#2B8A3E;
+  --wa-bg:#FFF7E0;--wa-bd:#FFD968;--wa-tx:#A6650B;
+  --er-bg:#FDECEC;--er-bd:#F5B5B5;--er-tx:#B42318;
+  --r:10px;--rl:16px;
+  --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --f:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+body{font-family:var(--f);font-size:14px;color:var(--tx);background:var(--bg);line-height:1.45}
+a{color:var(--ac)}
+.topbar{background:linear-gradient(120deg,#1863A8,#2272C7);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.t1{font-size:17px;font-weight:700}
+.t2{font-size:12px;opacity:.85;margin-top:3px}
+.volver{color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:7px 14px;font-size:12.5px;font-weight:700;text-decoration:none}
+.volver:hover{background:rgba(255,255,255,.28)}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 40px}
+.lead{background:var(--wh);border:1px solid var(--bd);border-radius:var(--rl);box-shadow:var(--sh);padding:14px 20px;font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:18px}
+.card{background:var(--wh);border:1px solid var(--bd);border-radius:var(--rl);box-shadow:var(--sh);padding:18px 22px;margin-bottom:16px}
+.ctit{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
+.chint{font-size:12px;color:var(--tx2);margin-bottom:14px;line-height:1.5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12px;color:var(--tx2);font-weight:600}
+.fld input,.fld select,.fld textarea{border:1px solid var(--bd);border-radius:var(--r);padding:9px 11px;font-size:14px;font-family:var(--f);color:var(--tx);background:var(--wh);width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-bg)}
+.fld .hint{font-size:11px;color:var(--tx3)}
+.fila-btn{display:flex;gap:8px;align-items:stretch}
+.fila-btn input{flex:1}
+.sb{padding:8px 14px;border:1px solid var(--bd);border-radius:var(--r);background:var(--wh);cursor:pointer;font-size:13px;color:var(--tx2);font-family:var(--f);font-weight:600}
+.sb:hover{background:var(--s2)}
+.sb.on{background:var(--ac-bg);border-color:var(--ac-bd);color:var(--ac-tx)}
+.sb:disabled{opacity:.5;cursor:default}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{font-size:12px;color:var(--ok-tx);font-weight:600}
+.aviso{font-size:12.5px;border-radius:var(--r);padding:9px 12px;margin-bottom:10px;line-height:1.5}
+.aviso.wa{color:var(--wa-tx);background:var(--wa-bg);border:1px solid var(--wa-bd)}
+.aviso.er{color:var(--er-tx);background:var(--er-bg);border:1px solid var(--er-bd)}
+.tablewrap{overflow-x:auto;border:1px solid var(--bd);border-radius:var(--r)}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--tx3);text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);background:var(--s2)}
+table.t td{padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
+table.t tr:last-child td{border-bottom:none}
+table.t .r{text-align:right;white-space:nowrap}
+table.t input{width:100%;border:1px solid var(--bd);border-radius:6px;padding:5px 7px;font-size:12.5px;font-family:var(--f);text-align:right}
+table.t tr.tot td{font-weight:700;background:var(--s2)}
+.total-box{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ac-bg);border:1px solid var(--ac-bd);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.total-box .k{font-size:12px;font-weight:700;color:var(--ac-tx);text-transform:uppercase;letter-spacing:.04em}
+.total-box .v{font-size:24px;font-weight:800;color:var(--ac-tx);font-variant-numeric:tabular-nums}
+.rubro-calc{font-size:11.5px;color:var(--tx2)}
+details.det{border-top:1px solid var(--bd);padding-top:10px;margin-top:12px}
+details.det>summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--tx2)}
+details.det[open]>summary{margin-bottom:8px}
+.nota{font-size:11.5px;color:var(--tx3);line-height:1.55}
+.pie{font-size:12px;color:var(--tx2);line-height:1.6}
+.pie p+p{margin-top:6px}
+.version{font-size:11.5px;color:var(--tx3);margin-top:8px}
+.solo-print{display:none}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff}
+  .topbar,.lead,.noprint{display:none !important}
+  .wrap{padding:0;max-width:none}
+  .card{box-shadow:none;border:none;padding:0;margin-bottom:10px}
+  .solo-print{display:block !important}
+  .tablewrap{overflow:visible;border:none}
+  table.t{font-size:10.5px}
+  table.t th,table.t td{border:1px solid #999;color:#000;background:#fff}
+  .total-box{border:1px solid #999;background:#fff}
+  .total-box .k,.total-box .v{color:#000}
+  details.det{border:none}
+  details.det>summary{list-style:none;color:#000}
+  .p-tit{font-size:15px;font-weight:700;margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div><div class="t1">Calculadora LRT · conforme fallo Romero (TSJ)</div><div class="t2">Ley 24.557 · Indemnización por incapacidad · reproduce la Planilla TSJ V.12 – 19/11/2026</div></div>
+  <a class="volver" href="index.html">← Costas y honorarios</a>
+</div>
+
+<div class="wrap">
+<div class="lead">Liquidá la indemnización por incapacidad de la LRT con el interés del art. 12 inc. 2 calculado según el fallo «Romero» del TSJ: sumatoria lineal de las variaciones del RIPTE No Decreciente entre la PMI y la fecha de liquidación. Cargá los datos del caso y el VIB (o los haberes para calcularlo); el resultado se actualiza solo.</div>
+
+<div class="card noprint">
+  <div class="ctit">Datos del caso</div>
+  <div class="chint">Las fechas van como dd/mm/aaaa y los porcentajes como número (por ejemplo, 25 o 25,5).</div>
+  <div class="g2">
+    <div class="fld"><label>Autos</label><input type="text" id="autos" autocomplete="off" placeholder="Ej.: Pérez c/ Aseguradora ART S.A."></div>
+    <div class="fld"><label>N° de expediente</label><input type="text" id="expte" autocomplete="off" placeholder="Ej.: SAC 1234567"></div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>Fecha de nacimiento</label><input type="text" id="nac" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
+    <div class="fld"><label>Fecha de la PMI (primera manifestación invalidante)</label><input type="text" id="pmi" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>% de incapacidad a indemnizar</label><input type="text" id="incap" inputmode="decimal" placeholder="Ej.: 25" autocomplete="off"></div>
+    <div class="fld"><label>% de capacidad restante</label><input type="text" id="caprest" inputmode="decimal" value="100" autocomplete="off"><span class="hint">100 si no hay preexistencias no consideradas (ej.: 90 si quedaba un 90 %).</span></div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>Fecha de liquidación</label><div class="fila-btn"><input type="text" id="liq" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"><button type="button" class="sb" id="liq-hoy">Hoy</button></div></div>
+    <div class="fld"><label>Fecha de ingreso (opcional)</label><input type="text" id="ingreso" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"><span class="hint">Solo si la antigüedad es menor a un año.</span></div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>Fecha de fin de la relación laboral (opcional)</label><input type="text" id="finrel" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"><span class="hint">Solo si la PMI es posterior al distracto.</span></div>
+    <div></div>
+  </div>
+  <div class="g2" style="margin-bottom:0">
+    <div class="fld"><label>Accidente in itinere</label><select id="itinere"><option value="NO">NO</option><option value="SI">SI</option></select></div>
+    <div class="fld"><label>Fallecimiento</label><select id="fallec"><option value="NO">NO</option><option value="SI">SI</option></select><span class="hint">Solo afecta la CAPU. 100 % de incapacidad sin fallecimiento = NO.</span></div>
+  </div>
+</div>
+
+<div class="card noprint">
+  <div class="ctit">VIB — valor del ingreso base (art. 12 inc. 1)</div>
+  <div class="chint">Cargalo a mano o calculalo desde los haberes mensuales del último año anterior a la PMI.</div>
+  <div class="acciones" style="margin-top:0;margin-bottom:12px">
+    <button type="button" class="sb on" id="modo-manual">Cargar el VIB</button>
+    <button type="button" class="sb" id="modo-haberes">Calcular desde haberes</button>
+  </div>
+  <div id="vib-manual">
+    <div class="fld" style="max-width:300px"><label>VIB ($)</label><input type="text" id="vib" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  </div>
+  <div id="vib-haberes" hidden>
+    <div class="aviso wa" id="ventana-info">Cargá la fecha de la PMI para ver los meses a completar.</div>
+    <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Mes</th><th class="r" style="min-width:140px">Haber bruto ($)</th><th class="r">RIPTE del mes</th><th class="r">Haber actualizado</th><th class="r">Días</th><th class="r">Computable</th></tr></thead>
+        <tbody id="haberes-filas"></tbody>
+      </table>
+    </div>
+    <details class="det">
+      <summary>Pegar haberes de varios meses</summary>
+      <p class="nota">Una línea por mes: mes (mm/aaaa) y monto. Ej.: <code>03/2022  300.000,00</code></p>
+      <div class="fld" style="margin-top:6px"><textarea id="haberes-pegado" rows="5"></textarea></div>
+      <div class="acciones"><button type="button" class="sb" id="haberes-cargar">Cargar</button><span class="msg" id="haberes-msg"></span></div>
+    </details>
+  </div>
+</div>
+
+<div class="card">
+  <div class="solo-print">
+    <div class="p-tit">Liquidación LRT conforme fallo Romero (TSJ)</div>
+    <div id="print-datos"></div>
+  </div>
+  <div class="ctit noprint">Resultado</div>
+  <div id="avisos"></div>
+  <div class="total-box"><span class="k">Total de la liquidación</span><span class="v" id="total">—</span></div>
+  <div class="tablewrap">
+    <table class="t">
+      <thead><tr><th>Concepto</th><th>Forma de cálculo</th><th class="r">Importe</th></tr></thead>
+      <tbody id="rubros"></tbody>
+    </table>
+  </div>
+  <div class="acciones noprint">
+    <button type="button" class="sb" id="copiar">Copiar liquidación</button>
+    <button type="button" class="sb" id="imprimir">Imprimir / PDF</button>
+    <button type="button" class="sb on" id="usar-cap">Usar el total como capital actualizado</button>
+    <button type="button" class="sb" id="usar-dem">Usar el total como demanda actualizada</button>
+    <span class="msg" id="acc-msg"></span>
+  </div>
+  <details class="det" id="det-tasa">
+    <summary>Detalle mensual de la tasa (fallo Romero)</summary>
+    <div class="tablewrap">
+      <table class="t" id="tabla-tasa">
+        <thead><tr><th>Mes</th><th class="r">Índice computable (RIPTE mes −3)</th><th class="r">% variación</th><th class="r">Días</th><th class="r">Tasa del mes</th></tr></thead>
+        <tbody id="tasa-filas"></tbody>
+      </table>
+    </div>
+    <div class="acciones noprint"><button type="button" class="sb" id="copiar-tasa">Copiar tabla</button><span class="msg" id="tasa-msg"></span></div>
+  </details>
+  <details class="det" id="det-vib" hidden>
+    <summary>Detalle del VIB</summary>
+    <div class="tablewrap">
+      <table class="t" id="tabla-vib">
+        <thead><tr><th>Mes</th><th class="r">Haber</th><th class="r">RIPTE del mes</th><th class="r">Haber actualizado</th><th class="r">Días</th><th class="r">Computable</th></tr></thead>
+        <tbody id="vib-filas"></tbody>
+      </table>
+    </div>
+    <div class="acciones noprint"><button type="button" class="sb" id="copiar-vib">Copiar tabla</button><span class="msg" id="vib-msg"></span></div>
+  </details>
+</div>
+
+<div class="card">
+  <div class="ctit">Fundamento</div>
+  <div class="pie">
+    <p>TSJ, Sala Laboral, «Romero, Liliana Noemí c/ Asociart S.A. ART», Expte. SAC 10409200, Sent. N° 73 del 30/05/2024. El interés del art. 12 inc. 2 LRT sobre el ingreso base es simple: sumatoria lineal de las variaciones del RIPTE No Decreciente entre la PMI y la fecha de liquidación, sin dividir índices ni capitalizar. La tasa se aplica sobre el VIB, sobre el piso mínimo y sobre la CAPU.</p>
+    <p>Base normativa: DNU 669/19; Res. SSN 1039/2019 (art. 3); Res. SSN 332/2023 (art. 2 y Anexo IF-2023-72468880-APN-GTYN#SSN).</p>
+  </div>
+  <div class="version" id="version"></div>
+  <p class="nota noprint" style="margin-top:6px">Herramienta de apoyo: antes de incorporar un importe a una resolución, cotejalo con la planilla oficial del TSJ.</p>
+</div>
+</div>
+
+<script type="application/json" id="ripte-data">{
+ "descripcion": "RIPTE índice no decreciente (base 07/94=100), uso exclusivo Riesgos del Trabajo. null = no publicado.",
+ "fuente": "https://www.argentina.gob.ar/trabajo/seguridadsocial/ripte",
+ "serie": [
+  {
+   "mes": "2016-01",
+   "indice": 1808.6
+  },
+  {
+   "mes": "2016-02",
+   "indice": 1888.34
+  },
+  {
+   "mes": "2016-03",
+   "indice": 1940.55
+  },
+  {
+   "mes": "2016-04",
+   "indice": 2022.16
+  },
+  {
+   "mes": "2016-05",
+   "indice": 2062.33
+  },
+  {
+   "mes": "2016-06",
+   "indice": 2089.18
+  },
+  {
+   "mes": "2016-07",
+   "indice": 2170.43
+  },
+  {
+   "mes": "2016-08",
+   "indice": 2196.53
+  },
+  {
+   "mes": "2016-09",
+   "indice": 2247.93
+  },
+  {
+   "mes": "2016-10",
+   "indice": 2293.97
+  },
+  {
+   "mes": "2016-11",
+   "indice": 2334.36
+  },
+  {
+   "mes": "2016-12",
+   "indice": 2364.94
+  },
+  {
+   "mes": "2017-01",
+   "indice": 2405.87
+  },
+  {
+   "mes": "2017-02",
+   "indice": 2455.57
+  },
+  {
+   "mes": "2017-03",
+   "indice": 2547.29
+  },
+  {
+   "mes": "2017-04",
+   "indice": 2589.02
+  },
+  {
+   "mes": "2017-05",
+   "indice": 2632.39
+  },
+  {
+   "mes": "2017-06",
+   "indice": 2682.68
+  },
+  {
+   "mes": "2017-07",
+   "indice": 2799.18
+  },
+  {
+   "mes": "2017-08",
+   "indice": 2823.33
+  },
+  {
+   "mes": "2017-09",
+   "indice": 2873.15
+  },
+  {
+   "mes": "2017-10",
+   "indice": 2953.98
+  },
+  {
+   "mes": "2017-11",
+   "indice": 2992.14
+  },
+  {
+   "mes": "2017-12",
+   "indice": 3006.32
+  },
+  {
+   "mes": "2018-01",
+   "indice": 3078.15
+  },
+  {
+   "mes": "2018-02",
+   "indice": 3136.49
+  },
+  {
+   "mes": "2018-03",
+   "indice": 3208.74
+  },
+  {
+   "mes": "2018-04",
+   "indice": 3298.55
+  },
+  {
+   "mes": "2018-05",
+   "indice": 3353.5
+  },
+  {
+   "mes": "2018-06",
+   "indice": 3383.14
+  },
+  {
+   "mes": "2018-07",
+   "indice": 3461.52
+  },
+  {
+   "mes": "2018-08",
+   "indice": 3540.95
+  },
+  {
+   "mes": "2018-09",
+   "indice": 3603.23
+  },
+  {
+   "mes": "2018-10",
+   "indice": 3789.62
+  },
+  {
+   "mes": "2018-11",
+   "indice": 3855.86
+  },
+  {
+   "mes": "2018-12",
+   "indice": 3925.11
+  },
+  {
+   "mes": "2019-01",
+   "indice": 4042
+  },
+  {
+   "mes": "2019-02",
+   "indice": 4198.76
+  },
+  {
+   "mes": "2019-03",
+   "indice": 4444.6
+  },
+  {
+   "mes": "2019-04",
+   "indice": 4533.03
+  },
+  {
+   "mes": "2019-05",
+   "indice": 4676.25
+  },
+  {
+   "mes": "2019-06",
+   "indice": 4753.19
+  },
+  {
+   "mes": "2019-07",
+   "indice": 4948.27
+  },
+  {
+   "mes": "2019-08",
+   "indice": 5039.93
+  },
+  {
+   "mes": "2019-09",
+   "indice": 5199.08
+  },
+  {
+   "mes": "2019-10",
+   "indice": 5467.59
+  },
+  {
+   "mes": "2019-11",
+   "indice": 5554.15
+  },
+  {
+   "mes": "2019-12",
+   "indice": 5666.48
+  },
+  {
+   "mes": "2020-01",
+   "indice": 6066.07
+  },
+  {
+   "mes": "2020-02",
+   "indice": 6445.13
+  },
+  {
+   "mes": "2020-03",
+   "indice": 6500.72
+  },
+  {
+   "mes": "2020-04",
+   "indice": 6510.18
+  },
+  {
+   "mes": "2020-05",
+   "indice": 6521.87
+  },
+  {
+   "mes": "2020-06",
+   "indice": 6670.93
+  },
+  {
+   "mes": "2020-07",
+   "indice": 6908.52
+  },
+  {
+   "mes": "2020-08",
+   "indice": 6945.86
+  },
+  {
+   "mes": "2020-09",
+   "indice": 7076.47
+  },
+  {
+   "mes": "2020-10",
+   "indice": 7401.81
+  },
+  {
+   "mes": "2020-11",
+   "indice": 7495.03
+  },
+  {
+   "mes": "2020-12",
+   "indice": 7643.41
+  },
+  {
+   "mes": "2021-01",
+   "indice": 7784.1
+  },
+  {
+   "mes": "2021-02",
+   "indice": 8263.33
+  },
+  {
+   "mes": "2021-03",
+   "indice": 8665.19
+  },
+  {
+   "mes": "2021-04",
+   "indice": 9201.59
+  },
+  {
+   "mes": "2021-05",
+   "indice": 9311.61
+  },
+  {
+   "mes": "2021-06",
+   "indice": 9660.13
+  },
+  {
+   "mes": "2021-07",
+   "indice": 10089.96
+  },
+  {
+   "mes": "2021-08",
+   "indice": 10326.11
+  },
+  {
+   "mes": "2021-09",
+   "indice": 10762.48
+  },
+  {
+   "mes": "2021-10",
+   "indice": 11148.95
+  },
+  {
+   "mes": "2021-11",
+   "indice": 11497.72
+  },
+  {
+   "mes": "2021-12",
+   "indice": 11726.3
+  },
+  {
+   "mes": "2022-01",
+   "indice": 12271.35
+  },
+  {
+   "mes": "2022-02",
+   "indice": 12849.2
+  },
+  {
+   "mes": "2022-03",
+   "indice": 13855.82
+  },
+  {
+   "mes": "2022-04",
+   "indice": 14677.19
+  },
+  {
+   "mes": "2022-05",
+   "indice": 15270.36
+  },
+  {
+   "mes": "2022-06",
+   "indice": 16149.76
+  },
+  {
+   "mes": "2022-07",
+   "indice": 17009.6
+  },
+  {
+   "mes": "2022-08",
+   "indice": 17786.79
+  },
+  {
+   "mes": "2022-09",
+   "indice": 18908.07
+  },
+  {
+   "mes": "2022-10",
+   "indice": 19938.61
+  },
+  {
+   "mes": "2022-11",
+   "indice": 21055.73
+  },
+  {
+   "mes": "2022-12",
+   "indice": 22194.74
+  },
+  {
+   "mes": "2023-01",
+   "indice": 23041.17
+  },
+  {
+   "mes": "2023-02",
+   "indice": 24980.16
+  },
+  {
+   "mes": "2023-03",
+   "indice": 27419.24
+  },
+  {
+   "mes": "2023-04",
+   "indice": 30116.61
+  },
+  {
+   "mes": "2023-05",
+   "indice": 31984.22
+  },
+  {
+   "mes": "2023-06",
+   "indice": 34583.73
+  },
+  {
+   "mes": "2023-07",
+   "indice": 37148.07
+  },
+  {
+   "mes": "2023-08",
+   "indice": 39326.69
+  },
+  {
+   "mes": "2023-09",
+   "indice": 43045.75
+  },
+  {
+   "mes": "2023-10",
+   "indice": 48087.89
+  },
+  {
+   "mes": "2023-11",
+   "indice": 51102.4
+  },
+  {
+   "mes": "2023-12",
+   "indice": 55356.61
+  },
+  {
+   "mes": "2024-01",
+   "indice": 63468.76
+  },
+  {
+   "mes": "2024-02",
+   "indice": 70754.17
+  },
+  {
+   "mes": "2024-03",
+   "indice": 80678.57
+  },
+  {
+   "mes": "2024-04",
+   "indice": 93671.26
+  },
+  {
+   "mes": "2024-05",
+   "indice": 100527.29
+  },
+  {
+   "mes": "2024-06",
+   "indice": 106664.97
+  },
+  {
+   "mes": "2024-07",
+   "indice": 113694.76
+  },
+  {
+   "mes": "2024-08",
+   "indice": 118007.3
+  },
+  {
+   "mes": "2024-09",
+   "indice": 122891.98
+  },
+  {
+   "mes": "2024-10",
+   "indice": 131045.09
+  },
+  {
+   "mes": "2024-11",
+   "indice": 134754.34
+  },
+  {
+   "mes": "2024-12",
+   "indice": 137497.9
+  },
+  {
+   "mes": "2025-01",
+   "indice": 141124.78
+  },
+  {
+   "mes": "2025-02",
+   "indice": 149777.43
+  },
+  {
+   "mes": "2025-03",
+   "indice": 155852.91
+  },
+  {
+   "mes": "2025-04",
+   "indice": 160321.72
+  },
+  {
+   "mes": "2025-05",
+   "indice": 163299.84
+  },
+  {
+   "mes": "2025-06",
+   "indice": 167811.87
+  },
+  {
+   "mes": "2025-07",
+   "indice": 172674.89
+  },
+  {
+   "mes": "2025-08",
+   "indice": 174917.11
+  },
+  {
+   "mes": "2025-09",
+   "indice": 177378.55
+  },
+  {
+   "mes": "2025-10",
+   "indice": 182089.61
+  },
+  {
+   "mes": "2025-11",
+   "indice": 184238.99
+  },
+  {
+   "mes": "2025-12",
+   "indice": 186718.83
+  },
+  {
+   "mes": "2026-01",
+   "indice": 188181.62
+  },
+  {
+   "mes": "2026-02",
+   "indice": 198241.7
+  },
+  {
+   "mes": "2026-03",
+   "indice": 202963.2
+  },
+  {
+   "mes": "2026-04",
+   "indice": 210043.7
+  },
+  {
+   "mes": "2026-05",
+   "indice": 211428.89
+  },
+  {
+   "mes": "2026-06",
+   "indice": 218990.11
+  },
+  {
+   "mes": "2026-07",
+   "indice": 222436.26
+  },
+  {
+   "mes": "2026-08",
+   "indice": 226607.17
+  },
+  {
+   "mes": "2026-09",
+   "indice": 231147.95
+  },
+  {
+   "mes": "2026-10",
+   "indice": null
+  },
+  {
+   "mes": "2026-11",
+   "indice": null
+  },
+  {
+   "mes": "2026-12",
+   "indice": null
+  }
+ ]
+}</script>
+<script type="application/json" id="pisos-data">{
+ "descripcion": "Pisos mínimos LRT (art. 14 ap. 2 a/ Dec. 1694/09 y act.) y CAPU art. 11 inc. 4, vigentes desde cada fecha (hasta el cambio siguiente). Última fecha cubierta por la planilla: 2027-02-28",
+ "cobertura": {
+  "desde": "2017-01-01",
+  "hasta": "2027-02-28"
+ },
+ "tramos": [
+  {
+   "desde": "2017-01-01",
+   "piso_minimo": 1090945,
+   "capu_art11_inc4_a": 484865,
+   "capu_art11_inc4_b": 606081,
+   "capu_art11_inc4_c_fallecimiento": 727297,
+   "piso_art3_ley26773": 206602,
+   "fuente": "Res. 387/16*"
+  },
+  {
+   "desde": "2017-03-01",
+   "piso_minimo": 1234944,
+   "capu_art11_inc4_a": 548864,
+   "capu_art11_inc4_b": 686080,
+   "capu_art11_inc4_c_fallecimiento": 823296,
+   "piso_art3_ley26773": 233872,
+   "fuente": "Nota S.C.E. 5649/17**"
+  },
+  {
+   "desde": "2017-09-01",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/17"
+  },
+  {
+   "desde": "2017-09-02",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/18"
+  },
+  {
+   "desde": "2017-09-03",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/19"
+  },
+  {
+   "desde": "2017-09-04",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/20"
+  },
+  {
+   "desde": "2017-09-05",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/21"
+  },
+  {
+   "desde": "2017-09-06",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/22"
+  },
+  {
+   "desde": "2017-09-07",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/23"
+  },
+  {
+   "desde": "2017-09-08",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/24"
+  },
+  {
+   "desde": "2017-09-09",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/25"
+  },
+  {
+   "desde": "2017-09-10",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/26"
+  },
+  {
+   "desde": "2017-09-11",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/27"
+  },
+  {
+   "desde": "2017-09-12",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/28"
+  },
+  {
+   "desde": "2017-09-13",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/29"
+  },
+  {
+   "desde": "2017-09-14",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/30"
+  },
+  {
+   "desde": "2017-09-15",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/31"
+  },
+  {
+   "desde": "2017-09-16",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/32"
+  },
+  {
+   "desde": "2017-09-17",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/33"
+  },
+  {
+   "desde": "2017-09-18",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/34"
+  },
+  {
+   "desde": "2017-09-19",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/35"
+  },
+  {
+   "desde": "2017-09-20",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/36"
+  },
+  {
+   "desde": "2017-09-21",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/37"
+  },
+  {
+   "desde": "2017-09-22",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/38"
+  },
+  {
+   "desde": "2017-09-23",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/39"
+  },
+  {
+   "desde": "2017-09-24",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/40"
+  },
+  {
+   "desde": "2017-09-25",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/41"
+  },
+  {
+   "desde": "2017-09-26",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/42"
+  },
+  {
+   "desde": "2017-09-27",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/43"
+  },
+  {
+   "desde": "2017-09-28",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/44"
+  },
+  {
+   "desde": "2017-09-29",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/45"
+  },
+  {
+   "desde": "2017-09-30",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/46"
+  },
+  {
+   "desde": "2017-10-01",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/47"
+  },
+  {
+   "desde": "2017-10-02",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/48"
+  },
+  {
+   "desde": "2017-10-03",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/49"
+  },
+  {
+   "desde": "2017-10-04",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/50"
+  },
+  {
+   "desde": "2017-10-05",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/51"
+  },
+  {
+   "desde": "2017-10-06",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/52"
+  },
+  {
+   "desde": "2017-10-07",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/53"
+  },
+  {
+   "desde": "2017-10-08",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/54"
+  },
+  {
+   "desde": "2017-10-09",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/55"
+  },
+  {
+   "desde": "2017-10-10",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/56"
+  },
+  {
+   "desde": "2017-10-11",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/57"
+  },
+  {
+   "desde": "2017-10-12",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/58"
+  },
+  {
+   "desde": "2017-10-13",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/59"
+  },
+  {
+   "desde": "2017-10-14",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/60"
+  },
+  {
+   "desde": "2017-10-15",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/61"
+  },
+  {
+   "desde": "2017-10-16",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/62"
+  },
+  {
+   "desde": "2017-10-17",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/63"
+  },
+  {
+   "desde": "2017-10-18",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/64"
+  },
+  {
+   "desde": "2017-10-19",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/65"
+  },
+  {
+   "desde": "2017-10-20",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/66"
+  },
+  {
+   "desde": "2017-10-21",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/67"
+  },
+  {
+   "desde": "2017-10-22",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/68"
+  },
+  {
+   "desde": "2017-10-23",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/69"
+  },
+  {
+   "desde": "2017-10-24",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/70"
+  },
+  {
+   "desde": "2017-10-25",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/71"
+  },
+  {
+   "desde": "2017-10-26",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/72"
+  },
+  {
+   "desde": "2017-10-27",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/73"
+  },
+  {
+   "desde": "2017-10-28",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/74"
+  },
+  {
+   "desde": "2017-10-29",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/75"
+  },
+  {
+   "desde": "2017-10-30",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/76"
+  },
+  {
+   "desde": "2017-10-31",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/77"
+  },
+  {
+   "desde": "2017-11-01",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/78"
+  },
+  {
+   "desde": "2017-11-02",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/79"
+  },
+  {
+   "desde": "2017-11-03",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/80"
+  },
+  {
+   "desde": "2017-11-04",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/81"
+  },
+  {
+   "desde": "2017-11-05",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/82"
+  },
+  {
+   "desde": "2017-11-06",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/83"
+  },
+  {
+   "desde": "2017-11-07",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/84"
+  },
+  {
+   "desde": "2017-11-08",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/85"
+  },
+  {
+   "desde": "2017-11-09",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/86"
+  },
+  {
+   "desde": "2017-11-10",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/87"
+  },
+  {
+   "desde": "2017-11-11",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/88"
+  },
+  {
+   "desde": "2017-11-12",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/89"
+  },
+  {
+   "desde": "2017-11-13",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/90"
+  },
+  {
+   "desde": "2017-11-14",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/91"
+  },
+  {
+   "desde": "2017-11-15",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/92"
+  },
+  {
+   "desde": "2017-11-16",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/93"
+  },
+  {
+   "desde": "2017-11-17",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/94"
+  },
+  {
+   "desde": "2017-11-18",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/95"
+  },
+  {
+   "desde": "2017-11-19",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/96"
+  },
+  {
+   "desde": "2017-11-20",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/97"
+  },
+  {
+   "desde": "2017-11-21",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/98"
+  },
+  {
+   "desde": "2017-11-22",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/99"
+  },
+  {
+   "desde": "2017-11-23",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/100"
+  },
+  {
+   "desde": "2017-11-24",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/101"
+  },
+  {
+   "desde": "2017-11-25",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/102"
+  },
+  {
+   "desde": "2017-11-26",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/103"
+  },
+  {
+   "desde": "2017-11-27",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/104"
+  },
+  {
+   "desde": "2017-11-28",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/105"
+  },
+  {
+   "desde": "2017-11-29",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/106"
+  },
+  {
+   "desde": "2017-11-30",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/107"
+  },
+  {
+   "desde": "2017-12-01",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/108"
+  },
+  {
+   "desde": "2017-12-02",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/109"
+  },
+  {
+   "desde": "2017-12-03",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/110"
+  },
+  {
+   "desde": "2017-12-04",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/111"
+  },
+  {
+   "desde": "2017-12-05",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/112"
+  },
+  {
+   "desde": "2017-12-06",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/113"
+  },
+  {
+   "desde": "2017-12-07",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/114"
+  },
+  {
+   "desde": "2017-12-08",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/115"
+  },
+  {
+   "desde": "2017-12-09",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/116"
+  },
+  {
+   "desde": "2017-12-10",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/117"
+  },
+  {
+   "desde": "2017-12-11",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/118"
+  },
+  {
+   "desde": "2017-12-12",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/119"
+  },
+  {
+   "desde": "2017-12-13",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/120"
+  },
+  {
+   "desde": "2017-12-14",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/121"
+  },
+  {
+   "desde": "2017-12-15",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/122"
+  },
+  {
+   "desde": "2017-12-16",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/123"
+  },
+  {
+   "desde": "2017-12-17",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/124"
+  },
+  {
+   "desde": "2017-12-18",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/125"
+  },
+  {
+   "desde": "2017-12-19",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/126"
+  },
+  {
+   "desde": "2017-12-20",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/127"
+  },
+  {
+   "desde": "2017-12-21",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/128"
+  },
+  {
+   "desde": "2017-12-22",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/129"
+  },
+  {
+   "desde": "2017-12-23",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/130"
+  },
+  {
+   "desde": "2017-12-24",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/131"
+  },
+  {
+   "desde": "2017-12-25",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/132"
+  },
+  {
+   "desde": "2017-12-26",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/133"
+  },
+  {
+   "desde": "2017-12-27",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/134"
+  },
+  {
+   "desde": "2017-12-28",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/135"
+  },
+  {
+   "desde": "2017-12-29",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/136"
+  },
+  {
+   "desde": "2017-12-30",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/137"
+  },
+  {
+   "desde": "2017-12-31",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/138"
+  },
+  {
+   "desde": "2018-01-01",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/139"
+  },
+  {
+   "desde": "2018-01-02",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/140"
+  },
+  {
+   "desde": "2018-01-03",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/141"
+  },
+  {
+   "desde": "2018-01-04",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/142"
+  },
+  {
+   "desde": "2018-01-05",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/143"
+  },
+  {
+   "desde": "2018-01-06",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/144"
+  },
+  {
+   "desde": "2018-01-07",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/145"
+  },
+  {
+   "desde": "2018-01-08",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/146"
+  },
+  {
+   "desde": "2018-01-09",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/147"
+  },
+  {
+   "desde": "2018-01-10",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/148"
+  },
+  {
+   "desde": "2018-01-11",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/149"
+  },
+  {
+   "desde": "2018-01-12",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/150"
+  },
+  {
+   "desde": "2018-01-13",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/151"
+  },
+  {
+   "desde": "2018-01-14",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/152"
+  },
+  {
+   "desde": "2018-01-15",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/153"
+  },
+  {
+   "desde": "2018-01-16",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/154"
+  },
+  {
+   "desde": "2018-01-17",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/155"
+  },
+  {
+   "desde": "2018-01-18",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/156"
+  },
+  {
+   "desde": "2018-01-19",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/157"
+  },
+  {
+   "desde": "2018-01-20",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/158"
+  },
+  {
+   "desde": "2018-01-21",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/159"
+  },
+  {
+   "desde": "2018-01-22",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/160"
+  },
+  {
+   "desde": "2018-01-23",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/161"
+  },
+  {
+   "desde": "2018-01-24",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/162"
+  },
+  {
+   "desde": "2018-01-25",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/163"
+  },
+  {
+   "desde": "2018-01-26",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/164"
+  },
+  {
+   "desde": "2018-01-27",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/165"
+  },
+  {
+   "desde": "2018-01-28",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/166"
+  },
+  {
+   "desde": "2018-01-29",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/167"
+  },
+  {
+   "desde": "2018-01-30",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/168"
+  },
+  {
+   "desde": "2018-01-31",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/169"
+  },
+  {
+   "desde": "2018-02-01",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/170"
+  },
+  {
+   "desde": "2018-02-02",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/171"
+  },
+  {
+   "desde": "2018-02-03",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/172"
+  },
+  {
+   "desde": "2018-02-04",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/173"
+  },
+  {
+   "desde": "2018-02-05",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/174"
+  },
+  {
+   "desde": "2018-02-06",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/175"
+  },
+  {
+   "desde": "2018-02-07",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/176"
+  },
+  {
+   "desde": "2018-02-08",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/177"
+  },
+  {
+   "desde": "2018-02-09",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/178"
+  },
+  {
+   "desde": "2018-02-10",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/179"
+  },
+  {
+   "desde": "2018-02-11",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/180"
+  },
+  {
+   "desde": "2018-02-12",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/181"
+  },
+  {
+   "desde": "2018-02-13",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/182"
+  },
+  {
+   "desde": "2018-02-14",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/183"
+  },
+  {
+   "desde": "2018-02-15",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/184"
+  },
+  {
+   "desde": "2018-02-16",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/185"
+  },
+  {
+   "desde": "2018-02-17",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/186"
+  },
+  {
+   "desde": "2018-02-18",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/187"
+  },
+  {
+   "desde": "2018-02-19",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/188"
+  },
+  {
+   "desde": "2018-02-20",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/189"
+  },
+  {
+   "desde": "2018-02-21",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/190"
+  },
+  {
+   "desde": "2018-02-22",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/191"
+  },
+  {
+   "desde": "2018-02-23",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/192"
+  },
+  {
+   "desde": "2018-02-24",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/193"
+  },
+  {
+   "desde": "2018-02-25",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/194"
+  },
+  {
+   "desde": "2018-02-26",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/195"
+  },
+  {
+   "desde": "2018-02-27",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/196"
+  },
+  {
+   "desde": "2018-02-28",
+   "piso_minimo": 1400864,
+   "capu_art11_inc4_a": 622606,
+   "capu_art11_inc4_b": 778258,
+   "capu_art11_inc4_c_fallecimiento": 933910,
+   "piso_art3_ley26773": 265294,
+   "fuente": "Nota S.C.E. 21161/197"
+  },
+  {
+   "desde": "2018-03-01",
+   "piso_minimo": 1569865,
+   "capu_art11_inc4_a": 697718,
+   "capu_art11_inc4_b": 872147,
+   "capu_art11_inc4_c_fallecimiento": 1046577,
+   "piso_art3_ley26773": 297299,
+   "fuente": "Nota S.C.E. 6026/18"
+  },
+  {
+   "desde": "2018-09-01",
+   "piso_minimo": 1766636,
+   "capu_art11_inc4_a": 785172,
+   "capu_art11_inc4_b": 981465,
+   "capu_art11_inc4_c_fallecimiento": 1177758,
+   "piso_art3_ley26773": 334563,
+   "fuente": "Nota G.C.P. 18437/18"
+  },
+  {
+   "desde": "2019-03-01",
+   "piso_minimo": 2049647,
+   "capu_art11_inc4_a": 910954,
+   "capu_art11_inc4_b": 1138693,
+   "capu_art11_inc4_c_fallecimiento": 1366431,
+   "piso_art3_ley26773": 388159,
+   "fuente": "Nota G.C.P. 2727/19"
+  },
+  {
+   "desde": "2019-09-01",
+   "piso_minimo": 2482061,
+   "capu_art11_inc4_a": 1103138,
+   "capu_art11_inc4_b": 1378923,
+   "capu_art11_inc4_c_fallecimiento": 1654707,
+   "piso_art3_ley26773": 470049,
+   "fuente": "Nota S.C.E. 76715123/19"
+  },
+  {
+   "desde": "2020-03-01",
+   "piso_minimo": 2958970,
+   "capu_art11_inc4_a": 1315098,
+   "capu_art11_inc4_b": 1643873,
+   "capu_art11_inc4_c_fallecimiento": 1972647,
+   "piso_art3_ley26773": 560365,
+   "fuente": "Res. S.R.T. 24/2020"
+  },
+  {
+   "desde": "2020-09-01",
+   "piso_minimo": 3483482,
+   "capu_art11_inc4_a": 1548214,
+   "capu_art11_inc4_b": 1935268,
+   "capu_art11_inc4_c_fallecimiento": 2322321,
+   "piso_art3_ley26773": 659697,
+   "fuente": "Res. S.R.T. 70/2020"
+  },
+  {
+   "desde": "2021-03-01",
+   "piso_minimo": 3991300,
+   "capu_art11_inc4_a": 1773911,
+   "capu_art11_inc4_b": 2217389,
+   "capu_art11_inc4_c_fallecimiento": 2660866,
+   "piso_art3_ley26773": 755867,
+   "fuente": "Res. S.R.T. 7/2021"
+  },
+  {
+   "desde": "2021-09-01",
+   "piso_minimo": 5044408,
+   "capu_art11_inc4_a": 2241959,
+   "capu_art11_inc4_b": 2802449,
+   "capu_art11_inc4_c_fallecimiento": 3362938,
+   "piso_art3_ley26773": 955303,
+   "fuente": "Res. S.R.T. 49/2021"
+  },
+  {
+   "desde": "2022-03-01",
+   "piso_minimo": 6123338,
+   "capu_art11_inc4_a": 2721484,
+   "capu_art11_inc4_b": 3401855,
+   "capu_art11_inc4_c_fallecimiento": 4082225,
+   "piso_art3_ley26773": 1159629,
+   "fuente": "Res. S.R.T. 15/2022"
+  },
+  {
+   "desde": "2022-09-01",
+   "piso_minimo": 8433218,
+   "capu_art11_inc4_a": 3748097,
+   "capu_art11_inc4_b": 4685122,
+   "capu_art11_inc4_c_fallecimiento": 5622145,
+   "piso_art3_ley26773": 1597071,
+   "fuente": "Res. S.R.T. 51/2022"
+  },
+  {
+   "desde": "2023-03-01",
+   "piso_minimo": 11589837,
+   "capu_art11_inc4_a": 5151039,
+   "capu_art11_inc4_b": 6438799,
+   "capu_art11_inc4_c_fallecimiento": 7726557,
+   "piso_art3_ley26773": 2194867,
+   "fuente": "Res. S.R.T. 12/2023"
+  },
+  {
+   "desde": "2023-09-01",
+   "piso_minimo": 18059225,
+   "capu_art11_inc4_a": 8026323,
+   "capu_art11_inc4_b": 10032904,
+   "capu_art11_inc4_c_fallecimiento": 12039481,
+   "piso_art3_ley26773": 3420024,
+   "fuente": "Res. S.R.T. 39/2023"
+  },
+  {
+   "desde": "2024-03-01",
+   "piso_minimo": 28906583,
+   "capu_art11_inc4_a": 12847372,
+   "capu_art11_inc4_b": 16059215,
+   "capu_art11_inc4_c_fallecimiento": 19271052,
+   "piso_art3_ley26773": 5474277,
+   "fuente": "Res. S.R.T. 18/2024"
+  },
+  {
+   "desde": "2024-09-01",
+   "piso_minimo": 55699217,
+   "capu_art11_inc4_a": 24755211,
+   "capu_art11_inc4_b": 30944014,
+   "capu_art11_inc4_c_fallecimiento": 37132805,
+   "piso_art3_ley26773": 10548218,
+   "fuente": "Res. S.R.T. 55/2024"
+  },
+  {
+   "desde": "2025-03-01",
+   "piso_minimo": 71799818,
+   "capu_art11_inc4_a": 31911034,
+   "capu_art11_inc4_b": 39888793,
+   "capu_art11_inc4_c_fallecimiento": 47866537,
+   "piso_art3_ley26773": 13597321,
+   "fuente": "Res. S.R.T. 9/2025"
+  },
+  {
+   "desde": "2025-09-01",
+   "piso_minimo": 87629423,
+   "capu_art11_inc4_a": 38946415,
+   "capu_art11_inc4_b": 48683019,
+   "capu_art11_inc4_c_fallecimiento": 58419605,
+   "piso_art3_ley26773": 16595103,
+   "fuente": "Res. S.R.T. 37/2025"
+  },
+  {
+   "desde": "2026-03-01",
+   "piso_minimo": 97502420,
+   "capu_art11_inc4_a": 43334414,
+   "capu_art11_inc4_b": 54168018,
+   "capu_art11_inc4_c_fallecimiento": 65001602,
+   "piso_art3_ley26773": 18464833,
+   "fuente": "Res. S.R.T. 15/2026"
+  },
+  {
+   "desde": "2026-09-01",
+   "piso_minimo": 114354110,
+   "capu_art11_inc4_a": 50824055,
+   "capu_art11_inc4_b": 63530069,
+   "capu_art11_inc4_c_fallecimiento": 76236060,
+   "piso_art3_ley26773": 21656176,
+   "fuente": "Res. S.R.T. 39/2026"
+  }
+ ]
+}</script>
+<script>
+/* ===== Motor: replica la hoja "Planilla" de la Planilla LRT - conforme fallo Romero (V.12 - 19/11/2026) ===== */
+var DAY=864e5;
+var RIPTE={}, RIPTE_FUENTE='incluido';
+JSON.parse(document.getElementById('ripte-data').textContent).serie.forEach(function(x){ RIPTE[x.mes]=x.indice; });
+var PISOS=JSON.parse(document.getElementById('pisos-data').textContent);
+var PISOS_DESDE=parseISO(PISOS.cobertura.desde), PISOS_HASTA=parseISO(PISOS.cobertura.hasta);
+var TRAMOS=PISOS.tramos.map(function(t){ return {desde:parseISO(t.desde),t:t}; });
+
+function parseISO(s){ var p=s.split('-'); return Date.UTC(+p[0],+p[1]-1,+p[2]); }
+function parseDMY(s){
+  var m=/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(s||''); if(!m) return null;
+  var d=+m[1], mo=+m[2], y=+m[3], ms=Date.UTC(y,mo-1,d), dt=new Date(ms);
+  if(dt.getUTCDate()!==d||dt.getUTCMonth()!==mo-1) return null;
+  return ms;
+}
+function fmtDMY(ms){ var d=new Date(ms); return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear(); }
+function ym(ms){ var d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'); }
+var MESES_TXT=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function ymTxt(ms){ var d=new Date(ms); return MESES_TXT[d.getUTCMonth()]+'-'+d.getUTCFullYear(); }
+function primero(ms){ var d=new Date(ms); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1); }
+function sumarMeses(ms,n){ var d=new Date(ms); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1); }
+function finDeMes(ms){ var d=new Date(ms); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0); }
+function diasDelMes(ms){ return new Date(finDeMes(ms)).getUTCDate(); }
+function datedifD(a,b){ return a>b?null:Math.round((b-a)/DAY); }
+function datedifY(a,b){
+  var A=new Date(a), B=new Date(b), y=B.getUTCFullYear()-A.getUTCFullYear();
+  if(B.getUTCMonth()<A.getUTCMonth()||(B.getUTCMonth()===A.getUTCMonth()&&B.getUTCDate()<A.getUTCDate())) y--;
+  return y;
+}
+/* ROUND de Excel: mitad hacia arriba (lejos de cero) sobre la representación decimal del número. */
+function xlRound(x,nd){
+  if(!isFinite(x)) return x;
+  var a=Math.abs(x), s=a.toString(), v;
+  if(s.indexOf('e')>=0) v=Math.round(a*Math.pow(10,nd))/Math.pow(10,nd);
+  else v=Number(Math.round(Number(s+'e'+nd))+'e-'+nd);
+  return x<0?-v:v;
+}
+function ripte(k){ var v=RIPTE[k]; return (v===undefined||v===null)?null:v; }
+function ultimoMesRipte(){ var ks=Object.keys(RIPTE).filter(function(k){return RIPTE[k]!=null;}).sort(); return ks[ks.length-1]; }
+
+/* Planilla!I11: interés simple, sumatoria lineal de las variaciones del RIPTE (rezago de 3 meses). */
+function tasaInteres(pmi,liq){
+  var total=0, det=[], faltan=[];
+  var hasta=Math.max(Date.UTC(2026,11,1),primero(liq));
+  for(var m=Date.UTC(2016,0,1); m<=hasta; m=sumarMeses(m,1)){
+    var e=finDeMes(m), dm=diasDelMes(m);
+    var F=ripte(ym(sumarMeses(m,-3))), Fp=ripte(ym(sumarMeses(m,-4)));
+    var g=(F!=null&&Fp!=null)?xlRound(F/Fp-1,4):null;
+    var dias;
+    if(liq>e){ var d1=datedifD(pmi-DAY,e); dias=(d1!=null)?Math.min(d1,dm):0; }
+    else { var d2=datedifD(Math.max(pmi,m),liq+DAY); dias=(d2!=null)?d2:0; }
+    var tasa=(g!=null)?xlRound(g/dm*dias,4):null;
+    if(tasa!=null) total+=tasa;
+    if(dias>0&&tasa==null) faltan.push(m);
+    if(dias>0) det.push({m:m,F:F,g:g,dias:dias,tasa:tasa});
+  }
+  return {total:total,det:det,faltan:faltan};
+}
+
+/* Planilla!F10: VIB desde haberes. Ventana (F12, F13] con F13 = min(PMI, fin de relación) y F12 = max(F13 − 1 año, ingreso − 1 día). */
+function ventanaVIB(pmi,fin,ingreso){
+  var F13=fin?Math.min(pmi,fin):pmi;
+  var d=new Date(F13), y=d.getUTCFullYear()-1, mo=d.getUTCMonth(), dd=d.getUTCDate();
+  var f12a=Date.UTC(y,mo,dd);
+  if(new Date(f12a).getUTCDate()!==dd) f12a=Date.UTC(y,2,1);  /* DATE(a−1;2;29) en Excel = 01/03 */
+  var F12=ingreso?Math.max(f12a,ingreso-DAY):f12a;
+  return {F12:F12,F13:F13};
+}
+function calcularVIB(pmi,haberes,fin,ingreso){
+  var w=ventanaVIB(pmi,fin,ingreso), G12=ripte(ym(primero(pmi)));
+  var acum=0, sumDias=0, sumComp=0, det=[];
+  var hasta=Math.max(Date.UTC(2026,11,1),primero(w.F13));
+  for(var m=Date.UTC(2016,0,1); m<=hasta; m=sumarMeses(m,1)){
+    var dd=(datedifD(w.F12,Math.min(finDeMes(m),w.F13))||0)-acum;
+    acum+=dd;
+    var haber=haberes[ym(m)]||0, idx=ripte(ym(m));
+    var act=(idx&&haber)?xlRound(haber/idx*G12,2):0;
+    var comp=xlRound(act/diasDelMes(m)*dd,2);
+    sumDias+=dd; sumComp+=comp;
+    if(dd) det.push({m:m,haber:haber,idx:idx,act:act,dias:dd,comp:comp});
+  }
+  return {vib:sumDias?xlRound(sumComp/sumDias*30.4,2):null,det:det,F12:w.F12,F13:w.F13,sumDias:sumDias,sumComp:sumComp,G12:G12};
+}
+
+function tramoPiso(pmi){
+  if(pmi<PISOS_DESDE||pmi>PISOS_HASTA) return null;
+  var cur=null;
+  for(var i=0;i<TRAMOS.length;i++){ if(TRAMOS[i].desde<=pmi) cur=TRAMOS[i].t; else break; }
+  return cur;
+}
+
+function liquidar(e){
+  var I5=e.capRest, I7=xlRound(e.incap*I5,4);
+  var edad=datedifY(e.nac,e.pmi), coef=xlRound(65/edad,3);
+  var ti=tasaInteres(e.pmi,e.liq), I11=ti.total;
+  var pct=(I7>0.66)?1:I7, vib=e.vib;
+  var G21=xlRound(vib+vib*I11,2);
+  var G22=xlRound(53*vib*coef*pct,2);
+  var G23=xlRound(53*vib*coef*(1+I11)*pct,2);
+  var t=tramoPiso(e.pmi);
+  var G27=xlRound(t.piso_minimo*I7,2), G28=xlRound(G27+G27*I11,2);
+  var G32=Math.max(G28,G23);
+  var capuBase=0, capuInc='';
+  if(e.fallec){ capuBase=t.capu_art11_inc4_c_fallecimiento; capuInc='c'; }
+  else if(I7+(1-I5)>=0.66){ capuBase=t.capu_art11_inc4_b; capuInc='b'; }
+  else if(I7+(1-I5)>0.5){ capuBase=t.capu_art11_inc4_a; capuInc='a'; }
+  var G33=capuBase*(1+I11);
+  var G34=e.itinere?null:xlRound((G32+G33)*0.2,2);
+  var G36=e.itinere?G32+G33:G32+G34+G33;
+  return {I5:I5,I7:I7,I8:edad,I9:coef,I11:I11,pct:pct,vib:vib,G21:G21,G22:G22,G23:G23,tramo:t,G27:G27,G28:G28,G32:G32,
+    capuBase:capuBase,capuInc:capuInc,G33:G33,G34:G34,G36:G36,tasa:ti};
+}
+
+/* ===== Interfaz ===== */
+function ge(id){ return document.getElementById(id); }
+var nf2=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+var nf3=new Intl.NumberFormat('es-AR',{minimumFractionDigits:3,maximumFractionDigits:3});
+var nf4=new Intl.NumberFormat('es-AR',{minimumFractionDigits:4,maximumFractionDigits:4});
+function pesos(v){ return '$ '+nf2.format(v); }
+function pct2(f){ return nf2.format(f*100)+' %'; }
+function numAR(s){
+  s=String(s==null?'':s).replace(/[^\d.,\-]/g,'');
+  if(!s) return NaN;
+  if(s.indexOf(',')>=0) s=s.replace(/\./g,'').replace(',','.');
+  else if((s.match(/\./g)||[]).length>1) s=s.replace(/\./g,'');
+  else if(/^\d{1,3}\.\d{3}$/.test(s)) s=s.replace('.','');
+  var v=parseFloat(s); return isFinite(v)?v:NaN;
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function hoy(){ var d=new Date(); return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()); }
+
+var ST={modo:'manual',haberes:{},R:null,E:null,VIBdet:null};
+var KEY='calc-lrt-v1';
+var CAMPOS=['autos','expte','nac','pmi','incap','caprest','liq','ingreso','finrel','itinere','fallec','vib'];
+
+function guardar(){
+  try{
+    var s={modo:ST.modo,haberes:ST.haberes};
+    CAMPOS.forEach(function(id){ s[id]=ge(id).value; });
+    localStorage.setItem(KEY,JSON.stringify(s));
+  }catch(e){}
+}
+function cargar(){
+  var s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if(s){
+    CAMPOS.forEach(function(id){ if(s[id]!=null) ge(id).value=s[id]; });
+    ST.modo=(s.modo==='haberes')?'haberes':'manual';
+    ST.haberes=s.haberes||{};
+  }
+  if(!ge('liq').value) ge('liq').value=fmtDMY(hoy());
+}
+
+function leerEntradas(errores){
+  var e={};
+  var req=function(id,nombre){ var v=parseDMY(ge(id).value); if(v==null) errores.push(ge(id).value?('La '+nombre+' no es válida (dd/mm/aaaa).'):('Falta cargar la '+nombre+'.')); return v; };
+  e.nac=req('nac','fecha de nacimiento');
+  e.pmi=req('pmi','fecha de la PMI');
+  e.liq=req('liq','fecha de liquidación');
+  var opc=function(id,nombre){ var s=ge(id).value.trim(); if(!s) return null; var v=parseDMY(s); if(v==null) errores.push('La '+nombre+' no es válida (dd/mm/aaaa).'); return v; };
+  e.ingreso=opc('ingreso','fecha de ingreso');
+  e.fin=opc('finrel','fecha de fin de la relación');
+  var inc=numAR(ge('incap').value);
+  if(isNaN(inc)) errores.push('Falta cargar el % de incapacidad.');
+  else if(inc<=0||inc>100) errores.push('El % de incapacidad tiene que estar entre 0 y 100.');
+  e.incap=inc/100;
+  var cr=numAR(ge('caprest').value);
+  if(isNaN(cr)||cr<=0||cr>100) errores.push('El % de capacidad restante tiene que estar entre 0 y 100.');
+  e.capRest=cr/100;
+  e.itinere=ge('itinere').value==='SI';
+  e.fallec=ge('fallec').value==='SI';
+  if(e.pmi!=null){
+    if(e.pmi<PISOS_DESDE) errores.push('La PMI tiene que ser posterior al 01/01/2017 (la planilla valida desde esa fecha).');
+    else if(e.pmi>PISOS_HASTA) errores.push('La tabla de pisos mínimos llega al '+fmtDMY(PISOS_HASTA)+': para una PMI posterior hay que actualizarla.');
+    if(e.liq!=null&&e.liq<e.pmi) errores.push('La fecha de liquidación no puede ser anterior a la PMI.');
+    if(e.nac!=null&&datedifY(e.nac,e.pmi)<=0) errores.push('La fecha de nacimiento tiene que ser anterior a la PMI.');
+    if(e.fin!=null&&e.fin>e.pmi) errores.push('La fecha de fin de la relación solo se carga si la PMI es posterior al distracto.');
+  }
+  return e;
+}
+
+function filasHaberes(){
+  var tb=ge('haberes-filas'), info=ge('ventana-info');
+  var pmi=parseDMY(ge('pmi').value), fin=parseDMY(ge('finrel').value), ing=parseDMY(ge('ingreso').value);
+  if(pmi==null){ tb.innerHTML=''; info.hidden=false; info.textContent='Cargá la fecha de la PMI para ver los meses a completar.'; return; }
+  var w=ventanaVIB(pmi,fin,ing);
+  info.hidden=false; info.className='aviso wa';
+  info.textContent='Ventana de cómputo: del '+fmtDMY(w.F12+DAY)+' al '+fmtDMY(w.F13)+' ('+datedifD(w.F12,w.F13)+' días). Completá el haber bruto de cada mes.';
+  var html='';
+  for(var m=primero(w.F12+DAY); m<=primero(w.F13); m=sumarMeses(m,1)){
+    var k=ym(m), v=ST.haberes[k];
+    html+='<tr data-mes="'+k+'"><td>'+ymTxt(m)+'</td><td class="r"><input type="text" inputmode="decimal" data-mes="'+k+'" value="'+(v?nf2.format(v):'')+'" placeholder="0,00"></td><td class="r" data-o="idx"></td><td class="r" data-o="act"></td><td class="r" data-o="dias"></td><td class="r" data-o="comp"></td></tr>';
+  }
+  tb.innerHTML=html;
+}
+
+function render(){
+  var errores=[], avisos=[];
+  var e=leerEntradas(errores);
+  var vibDet=null;
+  if(ST.modo==='manual'){
+    var v=numAR(ge('vib').value);
+    if(isNaN(v)||v<=0) errores.push('Falta cargar el VIB.'); else e.vib=v;
+  } else if(e.pmi!=null){
+    if(ripte(ym(primero(e.pmi)))==null) errores.push('Falta el índice RIPTE del mes de la PMI ('+ymTxt(e.pmi)+') para actualizar los haberes.');
+    else {
+      vibDet=calcularVIB(e.pmi,ST.haberes,e.fin,e.ingreso);
+      if(!vibDet.vib) errores.push('Falta cargar los haberes mensuales para calcular el VIB.'); else e.vib=vibDet.vib;
+    }
+  }
+  ST.VIBdet=vibDet;
+  pintarHaberes(vibDet);
+  var R=null;
+  if(!errores.length){
+    R=liquidar(e);
+    if(R.tasa.faltan.length){
+      var meses=R.tasa.faltan.map(function(m){return ymTxt(m)+' (necesita '+ymTxt(sumarMeses(m,-3))+' y '+ymTxt(sumarMeses(m,-4))+')';});
+      errores.push('Índice RIPTE no publicado para: '+meses.join(', ')+'. Con el rezago de 3 meses, la liquidación necesita índices que todavía no están. El último publicado es '+ymTxt(parseISO(ultimoMesRipte()+'-01'))+'.');
+      R=null;
+    }
+  }
+  ST.R=R; ST.E=e;
+  ge('avisos').innerHTML=errores.map(function(x){return '<div class="aviso er">'+esc(x)+'</div>';}).join('')+avisos.map(function(x){return '<div class="aviso wa">'+esc(x)+'</div>';}).join('');
+  ['copiar','imprimir','usar-cap','usar-dem','copiar-tasa'].forEach(function(id){ ge(id).disabled=!R; });
+  ge('total').textContent=R?pesos(R.G36):'—';
+  ge('rubros').innerHTML=R?rubrosHTML(R,e):'<tr><td colspan="3" class="nota">Completá los datos para ver la liquidación.</td></tr>';
+  ge('tasa-filas').innerHTML=R?tasaHTML(R):'';
+  ge('det-vib').hidden=!(vibDet&&vibDet.det.length);
+  ge('vib-filas').innerHTML=vibDet?vibHTML(vibDet):'';
+  ge('print-datos').innerHTML=R?datosPrintHTML(e,R):'';
+  version();
+  guardar();
+}
+
+function pintarHaberes(vd){
+  var tb=ge('haberes-filas'); if(!tb.children.length) return;
+  var map={}; if(vd) vd.det.forEach(function(x){ map[ym(x.m)]=x; });
+  [].forEach.call(tb.querySelectorAll('tr[data-mes]'),function(tr){
+    var k=tr.getAttribute('data-mes'), x=map[k], idx=ripte(k);
+    tr.querySelector('[data-o="idx"]').textContent=(idx!=null)?nf2.format(idx):'no publicado';
+    tr.querySelector('[data-o="act"]').textContent=x&&x.act?pesos(x.act):'';
+    tr.querySelector('[data-o="dias"]').textContent=x?x.dias:'';
+    tr.querySelector('[data-o="comp"]').textContent=x&&x.comp?pesos(x.comp):'';
+  });
+}
+
+function rubrosHTML(R,e){
+  var t=R.tramo, fila=function(c,f,v,tot){ return '<tr'+(tot?' class="tot"':'')+'><td>'+c+'</td><td class="rubro-calc">'+f+'</td><td class="r">'+v+'</td></tr>'; };
+  var incTxt={a:'inc. a) (incapacidad mayor al 50 %)',b:'inc. b) (incapacidad del 66 % o más)',c:'inc. c) (fallecimiento)'}[R.capuInc]||'no corresponde';
+  var h='';
+  h+=fila('% de incapacidad con preexistencias',pct2(e.incap)+' × '+pct2(R.I5)+' (capacidad restante)',pct2(R.I7));
+  h+=fila('Edad a la PMI / coeficiente etario',R.I8+' años · 65 ÷ '+R.I8,nf3.format(R.I9));
+  h+=fila('Tasa de interés RIPTE (art. 12 inc. 2)','Sumatoria lineal de las variaciones del RIPTE No Decreciente entre el '+fmtDMY(e.pmi)+' y el '+fmtDMY(e.liq)+' (fracción '+nf4.format(R.I11)+')',pct2(R.I11));
+  h+=fila('VIB (art. 12 inc. 1)',ST.modo==='manual'?'Cargado a mano':'Calculado desde haberes: Σ computable ÷ Σ días × 30,4',pesos(R.vib));
+  h+=fila('VIB + intereses','VIB × (1 + tasa)',pesos(R.G21));
+  h+=fila('Indemnización a valor histórico','53 × VIB × '+nf3.format(R.I9)+(R.pct<1?' × '+pct2(R.pct):' (más del 66 %: sin multiplicar por el %)'),pesos(R.G22));
+  h+=fila('Indemnización con interés','53 × VIB × '+nf3.format(R.I9)+' × (1 + tasa)'+(R.pct<1?' × '+pct2(R.pct):''),pesos(R.G23));
+  h+=fila('Piso mínimo a la PMI','Piso mínimo a la fecha de la PMI ('+pesos(t.piso_minimo)+' según '+esc(t.fuente)+') × '+pct2(R.I7),pesos(R.G27));
+  h+=fila('Piso mínimo con interés','Piso × (1 + tasa)',pesos(R.G28));
+  h+=fila('Valor computable','El mayor entre la indemnización con interés y el piso con interés',pesos(R.G32));
+  h+=fila('CAPU (art. 11 inc. 4)',R.capuBase?('Art. 11 '+incTxt+': '+pesos(R.capuBase)+' × (1 + tasa)'):('No corresponde (incapacidad del 50 % o menos, sin fallecimiento)'),pesos(R.G33));
+  h+=fila('Art. 3 ley 26.773 (20 %)',e.itinere?'No aplica: accidente in itinere':'20 % × (valor computable + CAPU)',e.itinere?'no aplica':pesos(R.G34));
+  h+=fila('<b>Total</b>',e.itinere?'Valor computable + CAPU':'Valor computable + CAPU + art. 3 ley 26.773','<b>'+pesos(R.G36)+'</b>',true);
+  return h;
+}
+function tasaHTML(R){
+  var h='';
+  R.tasa.det.forEach(function(x){
+    h+='<tr><td>'+ymTxt(x.m)+'</td><td class="r">'+(x.F!=null?nf2.format(x.F)+' ('+ymTxt(sumarMeses(x.m,-3))+')':'no publicado')+'</td><td class="r">'+(x.g!=null?nf2.format(x.g*100)+' %':'—')+'</td><td class="r">'+x.dias+'</td><td class="r">'+(x.tasa!=null?nf4.format(x.tasa):'—')+'</td></tr>';
+  });
+  h+='<tr class="tot"><td colspan="4">Tasa total (sumatoria lineal)</td><td class="r">'+nf4.format(R.I11)+' ('+pct2(R.I11)+')</td></tr>';
+  return h;
+}
+function vibHTML(v){
+  var h='';
+  v.det.forEach(function(x){
+    h+='<tr><td>'+ymTxt(x.m)+'</td><td class="r">'+(x.haber?pesos(x.haber):'—')+'</td><td class="r">'+(x.idx!=null?nf2.format(x.idx):'no publicado')+'</td><td class="r">'+(x.act?pesos(x.act):'—')+'</td><td class="r">'+x.dias+'</td><td class="r">'+pesos(x.comp)+'</td></tr>';
+  });
+  h+='<tr class="tot"><td colspan="4">Totales (RIPTE del mes de la PMI: '+(v.G12!=null?nf2.format(v.G12):'—')+')</td><td class="r">'+v.sumDias+'</td><td class="r">'+pesos(v.sumComp)+'</td></tr>';
+  h+='<tr class="tot"><td colspan="5">VIB = Σ computable ÷ Σ días × 30,4</td><td class="r">'+(v.vib?pesos(v.vib):'—')+'</td></tr>';
+  return h;
+}
+function datosPrintHTML(e,R){
+  var f=function(k,v){ return '<tr><th style="width:34%">'+k+'</th><td>'+v+'</td></tr>'; };
+  return '<div class="tablewrap" style="margin-bottom:10px"><table class="t">'+
+    (ge('autos').value?f('Autos',esc(ge('autos').value)):'')+(ge('expte').value?f('Expediente',esc(ge('expte').value)):'')+
+    f('Fecha de nacimiento',fmtDMY(e.nac))+f('Fecha de la PMI',fmtDMY(e.pmi))+f('Fecha de liquidación',fmtDMY(e.liq))+
+    f('% de incapacidad',pct2(e.incap)+(R.I5<1?' (capacidad restante '+pct2(R.I5)+')':''))+
+    f('In itinere / fallecimiento',(e.itinere?'SI':'NO')+' / '+(e.fallec?'SI':'NO'))+
+    '</table></div>';
+}
+
+function version(){
+  var u=ultimoMesRipte();
+  ge('version').textContent='Datos: RIPTE No Decreciente hasta '+ymTxt(parseISO(u+'-01'))+(RIPTE_FUENTE==='auto'?' (actualizado automáticamente desde argentina.gob.ar)':' (datos incluidos en la página)')+
+    ' · pisos mínimos y CAPU hasta el '+fmtDMY(PISOS_HASTA)+' · reproduce la Planilla LRT TSJ V.12 – 19/11/2026.';
+}
+
+function textoLiquidacion(){
+  var R=ST.R, e=ST.E; if(!R) return '';
+  var L=[];
+  L.push('Liquidación LRT conforme fallo «Romero» (TSJ Córdoba, Sent. N° 73 del 30/05/2024)');
+  if(ge('autos').value) L.push('Autos: '+ge('autos').value);
+  if(ge('expte').value) L.push('Expediente: '+ge('expte').value);
+  L.push('Fecha de la PMI: '+fmtDMY(e.pmi)+' · Liquidación al: '+fmtDMY(e.liq));
+  L.push('% de incapacidad: '+pct2(R.I7)+' · Edad a la PMI: '+R.I8+' años · Coeficiente etario (65/'+R.I8+'): '+nf3.format(R.I9));
+  L.push('VIB: '+pesos(R.vib));
+  L.push('Tasa de interés RIPTE (interés simple, sumatoria lineal): '+pct2(R.I11)+' ('+nf4.format(R.I11)+')');
+  L.push('VIB + intereses: '+pesos(R.G21));
+  L.push('Indemnización a valor histórico: '+pesos(R.G22));
+  L.push('Indemnización con interés: '+pesos(R.G23));
+  L.push('Piso mínimo a la fecha de la PMI ('+pesos(R.tramo.piso_minimo)+' según '+R.tramo.fuente+') × '+pct2(R.I7)+': '+pesos(R.G27)+' · con interés: '+pesos(R.G28));
+  L.push('Valor computable: '+pesos(R.G32));
+  L.push('CAPU (art. 11 inc. 4): '+pesos(R.G33));
+  L.push('Art. 3 ley 26.773 (20 %): '+(e.itinere?'no aplica (in itinere)':pesos(R.G34)));
+  L.push('TOTAL: '+pesos(R.G36));
+  return L.join('\n');
+}
+function copiarTexto(txt,msgId){
+  var ok=function(){ ge(msgId).textContent='Copiado.'; setTimeout(function(){ ge(msgId).textContent=''; },2500); };
+  var viejo=function(){ var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ ge(msgId).textContent='No pude copiar.'; } document.body.removeChild(ta); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok,viejo); else viejo();
+}
+function copiarTabla(id,msgId){
+  var tabla=ge(id), html=tabla.outerHTML;
+  var txt=[].map.call(tabla.querySelectorAll('tr'),function(tr){ return [].map.call(tr.children,function(c){return c.textContent.trim();}).join('\t'); }).join('\n');
+  var ok=function(){ ge(msgId).textContent='Tabla copiada: pegala en Word.'; setTimeout(function(){ ge(msgId).textContent=''; },3000); };
+  if(navigator.clipboard&&window.ClipboardItem){
+    navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]).then(ok,function(){ copiarTexto(txt,msgId); });
+  } else copiarTexto(txt,msgId);
+}
+function usarEn(destino){
+  var R=ST.R, e=ST.E; if(!R) return;
+  var paquete={destino:destino,ts:Date.now(),total:R.G36,
+    resumen:{autos:ge('autos').value,expte:ge('expte').value,pmi:e.pmi,liq:e.liq,vib:R.vib,I11:R.I11,I7:R.I7,G23:R.G23,G28:R.G28,G32:R.G32,G33:R.G33,G34:R.G34,G36:R.G36,itinere:e.itinere}};
+  try{ localStorage.setItem('calc-lrt-transfer',JSON.stringify(paquete)); }catch(err){}
+  location.href='index.html';
+}
+
+/* RIPTE automático: completa los meses que falten con la página oficial (vía /api/ripte). */
+function autoRipte(){
+  var ctrl=new AbortController(), t=setTimeout(function(){ ctrl.abort(); },12000);
+  fetch('/api/ripte',{signal:ctrl.signal}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    var nuevos=0;
+    (d.serie||[]).forEach(function(x){ if(/^\d{4}-\d{2}$/.test(x.mes)&&x.indice>0&&RIPTE[x.mes]==null){ RIPTE[x.mes]=x.indice; nuevos++; } });
+    RIPTE_FUENTE='auto';
+    if(nuevos){ filasHaberes(); }
+    render();
+  }).catch(function(){}).then(function(){ clearTimeout(t); });
+}
+
+function setModo(m){
+  ST.modo=m;
+  ge('modo-manual').classList.toggle('on',m==='manual');
+  ge('modo-haberes').classList.toggle('on',m==='haberes');
+  ge('vib-manual').hidden=(m!=='manual');
+  ge('vib-haberes').hidden=(m!=='haberes');
+  if(m==='haberes') filasHaberes();
+  render();
+}
+
+function iniciar(){
+  cargar();
+  ['autos','expte','nac','incap','caprest','liq','vib','itinere','fallec'].forEach(function(id){ ge(id).addEventListener('input',render); ge(id).addEventListener('change',render); });
+  ['pmi','ingreso','finrel'].forEach(function(id){ ge(id).addEventListener('input',function(){ if(ST.modo==='haberes') filasHaberes(); render(); }); });
+  ge('liq-hoy').addEventListener('click',function(){ ge('liq').value=fmtDMY(hoy()); render(); });
+  ge('modo-manual').addEventListener('click',function(){ setModo('manual'); });
+  ge('modo-haberes').addEventListener('click',function(){ setModo('haberes'); });
+  ge('haberes-filas').addEventListener('input',function(ev){
+    var k=ev.target.getAttribute('data-mes'); if(!k) return;
+    var v=numAR(ev.target.value); if(isNaN(v)||v<=0) delete ST.haberes[k]; else ST.haberes[k]=v;
+    render();
+  });
+  ge('haberes-cargar').addEventListener('click',function(){
+    var lineas=ge('haberes-pegado').value.split(/\r?\n/), n=0, malas=[];
+    lineas.forEach(function(ln,i){
+      if(!ln.trim()) return;
+      var m=/^\s*(\d{1,2})\/(\d{4})\s*[;\t ]\s*(.+)$/.exec(ln);
+      var v=m?numAR(m[3]):NaN;
+      if(!m||+m[1]<1||+m[1]>12||isNaN(v)||v<=0){ malas.push(i+1); return; }
+      ST.haberes[m[2]+'-'+String(+m[1]).padStart(2,'0')]=v; n++;
+    });
+    if(n){ ge('haberes-pegado').value=''; filasHaberes(); render(); }
+    ge('haberes-msg').textContent=n?('Se cargaron '+n+' meses.'+(malas.length?' Revisá las líneas '+malas.join(', ')+'.':'')):(malas.length?'No pude leer las líneas '+malas.join(', ')+'.':'No hay líneas para cargar.');
+  });
+  ge('copiar').addEventListener('click',function(){ copiarTexto(textoLiquidacion(),'acc-msg'); });
+  ge('imprimir').addEventListener('click',function(){ window.print(); });
+  ge('copiar-tasa').addEventListener('click',function(){ copiarTabla('tabla-tasa','tasa-msg'); });
+  ge('copiar-vib').addEventListener('click',function(){ copiarTabla('tabla-vib','vib-msg'); });
+  ge('usar-cap').addEventListener('click',function(){ usarEn('capact'); });
+  ge('usar-dem').addEventListener('click',function(){ usarEn('dem'); });
+  window.addEventListener('beforeprint',function(){ ge('det-tasa').open=true; if(!ge('det-vib').hidden) ge('det-vib').open=true; });
+  setModo(ST.modo);
+  autoRipte();
+}
+iniciar();
+</script>
+</body>
+</html>
