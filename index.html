@@ -236,7 +236,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
       <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
-      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> · <a href="https://claude.ai/artifact/5LVGxhmjgD1QMyf9ybSAFB" target="_blank" rel="noopener">Actualizador SEREN</a></span></div>
+      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren»</span></div>
     </div>
     <div id="manz-slot-v">
       <details id="manz" class="manz">
@@ -284,6 +284,53 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
               <li><b>Total</b>: capital más intereses del tramo Seren más intereses del art. 55.</li>
             </ol>
             <p class="manz-nota">Herramienta de apoyo, no un cálculo oficial: cotejá con las calculadoras originales antes de usar un importe en una resolución.</p>
+          </details>
+        </div>
+      </details>
+    </div>
+    <div id="seren-slot-v">
+      <details id="seren" class="manz">
+        <summary>🧮 Calcular la demanda actualizada con Seren</summary>
+        <div class="manz-body">
+          <div class="manz-row">
+            <div class="fld" style="max-width:210px"><label>Actualizar hasta (fecha de corte)</label><input type="text" id="seren-corte" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
+            <button type="button" class="sb" id="seren-hoy">Usar hoy</button>
+          </div>
+          <div class="manz-aviso" id="seren-aviso" hidden></div>
+          <div class="manz-tablewrap">
+            <table class="manz-tbl">
+              <thead><tr><th style="min-width:150px">Concepto</th><th class="r" style="min-width:120px">Capital</th><th style="min-width:105px">Desde</th><th class="r">Tasa pasiva</th><th class="r">Adic. 2%</th><th class="r">Adic. 3%</th><th class="r">Total</th><th></th></tr></thead>
+              <tbody id="seren-filas"></tbody>
+            </table>
+          </div>
+          <div class="manz-actions">
+            <button type="button" class="sb" id="seren-agregar">+ Agregar concepto</button>
+            <button type="button" class="sb" id="seren-limpiar">Vaciar listado</button>
+          </div>
+          <details class="manz-sub">
+            <summary>Cargar diferencias mensuales</summary>
+            <p class="manz-nota">Pegá una línea por mes, con el mes (mm/aaaa) o la fecha de inicio (dd/mm/aaaa) y el monto. Para los meses, la fecha de inicio es el día hábil que indiques del mes siguiente (art. 128 LCT), más los días de desplazamiento. Usa los mismos días inhábiles que el panel de Manzanelli.</p>
+            <textarea id="seren-pegado" placeholder="12/2018  20.642,32&#10;01/2019  22.712,19"></textarea>
+            <div class="g2">
+              <div class="fld"><label>Día hábil de vencimiento</label><input type="number" id="seren-khabil" value="4" min="1" max="15"></div>
+              <div class="fld"><label>Mora desde (días después del vencimiento)</label><input type="number" id="seren-desplaz" value="1" min="0" max="10"></div>
+            </div>
+            <div class="manz-actions"><button type="button" class="sb" id="seren-cargar">Agregar al listado</button><span class="manz-msg" id="seren-toast"></span></div>
+          </details>
+          <div class="manz-res" id="seren-res"></div>
+          <div class="manz-actions">
+            <button type="button" class="sb on" id="seren-usar">Usar este total como demanda actualizada</button>
+            <span class="manz-msg" id="seren-msg"></span>
+          </div>
+          <p class="manz-nota">La tasa se actualiza sola: el índice de tasa pasiva se consulta a la calculadora oficial del Poder Judicial de Córdoba para la fecha de corte.</p>
+          <details class="manz-sub">
+            <summary>Cómo se calcula</summary>
+            <ol class="manz-nota">
+              <li><b>Tasa pasiva</b>: índice de la calculadora de tasas del Poder Judicial de Córdoba (tasa pasiva del BCRA): capital × ((100 + índice al corte) ÷ (100 + índice al inicio) − 1).</li>
+              <li><b>Adicional</b>: 2% mensual simple hasta el 31/12/2022 y 3% mensual simple desde el 01/01/2023, con días corridos y mes de 30,416667 días.</li>
+              <li><b>Total</b>: capital más tasa pasiva más adicional.</li>
+            </ol>
+            <p class="manz-nota">Herramienta de apoyo, no un cálculo oficial: cotejá con la calculadora original antes de usar un importe en una resolución.</p>
           </details>
         </div>
       </details>
@@ -416,9 +463,10 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
       <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
-      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> · <a href="https://claude.ai/artifact/5LVGxhmjgD1QMyf9ybSAFB" target="_blank" rel="noopener">Actualizador SEREN</a>.<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
+      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
     </div>
     <div id="manz-slot-n"></div>
+    <div id="seren-slot-n"></div>
     <div class="g2">
       <div class="fld">
         <label>Valor del jus ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
@@ -1070,6 +1118,18 @@ function htmlImpresion(p){
     if(a.filas.length>1) h+='<tr><td colspan="2"><b>Totales</b></td><td class="pi"><b>'+fmt(a.cap)+'</b></td><td class="pi"><b>'+fmt(a.serenInt)+'</b></td><td class="pi"><b>'+fmt(a.base)+'</b></td><td class="pi"><b>'+fmt(a.art)+'</b></td><td class="pi"><b>'+fmt(a.total)+'</b></td></tr>';
     return h+'</tbody></table><p class="print-nota"><b>Capital '+fmt(a.cap)+' · Total de intereses (Seren + art. 55) '+fmt(ManzCalc.r2(a.total-a.cap))+' · Total actualizado '+fmt(a.total)+'</b></p><p class="print-nota">Tramo Seren (hasta 05/03/2026): tasa pasiva más 2% mensual simple hasta el 31/12/2022 y 3% desde el 01/01/2023. Tramo art. 55 Ley 27.802 (desde 06/03/2026): sobre capital más tasa pasiva, tasa pasiva del BCRA acotada entre el piso (67% del techo) y el techo (CER más 3% anual).</p>';
   };
+  var seren=function(){
+    var a=SR.aplicado[p];
+    if(!a||Math.abs(a.total-gv(p+'-dem'))>0.01) return '';
+    var C=ManzCalc;
+    var h='<div class="print-sub">Demanda actualizada — Seren, corte '+C.fmtDMY(a.corte)+'</div>'+
+      '<table class="print-tbl print-manz"><thead><tr><th>Concepto</th><th>Desde</th><th class="pi">Capital</th><th class="pi">Tasa pasiva</th><th class="pi">Adic. 2%</th><th class="pi">Adic. 3%</th><th class="pi">Total</th></tr></thead><tbody>';
+    a.filas.forEach(function(x){
+      h+='<tr><td>'+mzEsc(x.desc||'Concepto')+'</td><td>'+C.fmtDMY(x.desde)+'</td><td class="pi">'+fmt(x.cap)+'</td><td class="pi">'+fmt(x.pas)+'</td><td class="pi">'+fmt(x.add1)+'</td><td class="pi">'+fmt(x.add2)+'</td><td class="pi"><b>'+fmt(x.total)+'</b></td></tr>';
+    });
+    if(a.filas.length>1) h+='<tr><td colspan="2"><b>Totales</b></td><td class="pi"><b>'+fmt(a.cap)+'</b></td><td class="pi"><b>'+fmt(a.pas)+'</b></td><td class="pi"><b>'+fmt(a.add1)+'</b></td><td class="pi"><b>'+fmt(a.add2)+'</b></td><td class="pi"><b>'+fmt(a.total)+'</b></td></tr>';
+    return h+'</tbody></table><p class="print-nota"><b>Capital '+fmt(a.cap)+' · Total de intereses '+fmt(C.r2(a.total-a.cap))+' · Total actualizado '+fmt(a.total)+'</b></p><p class="print-nota">Tasa pasiva (índice de la calculadora del Poder Judicial de Córdoba) más 2% mensual simple hasta el 31/12/2022 y 3% mensual simple desde el 01/01/2023, mes de 30,416667 días.</p>';
+  };
   var tasas=function(){
     var t=r.tasaDet; if(!t) return '';
     var cmp=function(raw,min,txtMin){
@@ -1091,6 +1151,7 @@ function htmlImpresion(p){
       fila('Fecha de impresión','<span class="print-fecha"></span>')+
     '</table>'+
     manzanelli()+
+    seren()+
     abogado('a','Abogado actor — cómo se calcula')+
     abogado('d','Abogado demandada — cómo se calcula')+
     peritos()+
@@ -1119,6 +1180,7 @@ function swTab(t){
   document.querySelector('[onclick="swTab(\''+t+'\')"]').classList.add('on');
   ge(t==='v'?'pv':'pn').classList.add('on');
   mzMover(t);
+  srMover(t);
   guardarCaso();
 }
 function setSc(p,sc){
@@ -1446,6 +1508,181 @@ function mzIniciar(){
   mzConstruir(); mzRecalcular();
 }
 
+/* ===== Demanda actualizada con Seren =====
+   Tasa pasiva de Córdoba + 2% mensual (hasta 31/12/2022) y 3% mensual (desde 01/01/2023) hasta la fecha de corte,
+   con el mismo motor que el tramo Seren de Manzanelli. Los índices posteriores a la serie cargada (06/03/2026)
+   se consultan a la calculadora oficial del Poder Judicial de Córdoba con /api/seren. */
+var SR={rows:[],seq:0,results:[],tot:null,KEY:'calc-seren-v1',aplicado:{v:null,n:null},estado:{},pend:{}};
+var SR_F0=Date.UTC(2016,0,1);
+function srIdx(ms){ return Math.round((ms-SR_F0)/ManzCalc.DAY); }
+function srTieneIndice(ms){ return MANZ_F[srIdx(ms)]!==undefined; }
+function srMover(p){ var s=ge('seren-slot-'+p), m=ge('seren'); if(s&&m&&m.parentNode!==s) s.appendChild(m); }
+function srFila(desc,cap,desde){ return {id:++SR.seq,desc:desc||'',cap:cap||'',desde:desde||''}; }
+function srGuardar(){ try{ localStorage.setItem(SR.KEY,JSON.stringify({rows:SR.rows,corte:ge('seren-corte').value})); }catch(e){} }
+function srConstruir(){
+  var tb=ge('seren-filas'); tb.innerHTML='';
+  SR.rows.forEach(function(r){
+    var tr=document.createElement('tr'); tr.dataset.id=r.id;
+    tr.innerHTML='<td><input type="text" data-f="desc" placeholder="Concepto" aria-label="Concepto" autocomplete="off"></td>'+
+      '<td><input type="text" data-f="cap" inputmode="decimal" placeholder="0,00" aria-label="Capital" autocomplete="off" style="text-align:right"></td>'+
+      '<td><input type="text" data-f="desde" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Desde" autocomplete="off"></td>'+
+      '<td class="r" data-o="pas"></td><td class="r" data-o="add1"></td><td class="r" data-o="add2"></td><td class="r" data-o="total"></td>'+
+      '<td><button type="button" class="delbtn" style="margin:0" data-del="'+r.id+'" aria-label="Quitar concepto">✕</button></td>';
+    tb.appendChild(tr);
+    ['desc','cap','desde'].forEach(function(f){ tr.querySelector('[data-f="'+f+'"]').value=r[f]; });
+  });
+}
+function srFaltantes(corteMs){
+  var C=ManzCalc, faltan={};
+  var ver=function(ms){ var k=C.iso(ms); if(ms>=SR_F0&&!srTieneIndice(ms)&&!SR.estado[k]&&!SR.pend[k]) faltan[k]=ms; };
+  ver(corteMs+C.DAY);
+  SR.rows.forEach(function(r){ var d=C.parseDMY(r.desde); if(d!=null&&d<=corteMs) ver(d); });
+  return Object.keys(faltan).map(function(k){return faltan[k];});
+}
+function srConsultar(lista){
+  var C=ManzCalc;
+  for(var i=0;i<lista.length;i+=40){
+    (function(lote){
+      var claves=lote.map(function(ms){return C.fmtDMY(ms).replace(/\//g,'');});
+      lote.forEach(function(ms){ SR.pend[C.iso(ms)]=1; });
+      fetchConTimeout('/api/seren?fechas='+claves.join(','),20000)
+        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+        .then(function(data){
+          lote.forEach(function(ms,j){
+            var v=data&&data[claves[j]], k=C.iso(ms);
+            if(typeof v==='number'&&isFinite(v)){ MANZ_F[srIdx(ms)]=v; SR.estado[k]='ok'; }
+            else SR.estado[k]=(v&&v.error)?'err':'na';
+          });
+        })
+        .catch(function(){ lote.forEach(function(ms){ SR.estado[C.iso(ms)]='err'; }); })
+        .then(function(){ lote.forEach(function(ms){ delete SR.pend[C.iso(ms)]; }); srRecalcular(); });
+    })(lista.slice(i,i+40));
+  }
+}
+function srRecalcular(){
+  var C=ManzCalc, corteMs=C.parseDMY(ge('seren-corte').value), aviso=ge('seren-aviso');
+  var tot={cap:0,pas:0,add1:0,add2:0,total:0}, ok=0, corteErr=null;
+  aviso.hidden=true; aviso.textContent=''; SR.results=[];
+  if(corteMs==null) corteErr='La fecha de corte no es válida. Escribila como dd/mm/aaaa.';
+  else if(corteMs<Date.UTC(2016,0,2)) corteErr='La fecha de corte es anterior a los datos cargados (01/01/2016).';
+  else if(corteMs>mzHoy()) corteErr='La fecha de corte no puede ser posterior a hoy.';
+  if(!corteErr){
+    var faltan=srFaltantes(corteMs);
+    if(faltan.length) srConsultar(faltan);
+    var kc=C.iso(corteMs+C.DAY);
+    if(SR.estado[kc]==='err') corteErr='No pude consultar a la calculadora de Córdoba (sin conexión o servicio caído). Sin conexión se puede calcular hasta el 05/03/2026.';
+    else if(SR.estado[kc]==='na') corteErr='Córdoba todavía no publicó el índice de tasa pasiva para el '+C.fmtDMY(corteMs)+'. Elegí una fecha anterior.';
+  }
+  var consultando=Object.keys(SR.pend).length>0;
+  if(corteErr){ aviso.textContent=corteErr; aviso.hidden=false; }
+  else if(consultando){ aviso.textContent='Consultando a la calculadora de Córdoba los índices que faltan…'; aviso.hidden=false; }
+  SR.rows.forEach(function(r){
+    var tr=ge('seren-filas').querySelector('tr[data-id="'+r.id+'"]'); if(!tr) return;
+    var out=function(k,h){ tr.querySelector('[data-o="'+k+'"]').innerHTML=h; };
+    ['pas','add1','add2','total'].forEach(function(k){ out(k,''); });
+    if(!r.cap&&!r.desde) return;
+    var cap=C.parseMoney(r.cap), desde=C.parseDMY(r.desde), msg=null;
+    if(!(cap>0)) msg='Falta el capital.';
+    else if(desde==null) msg='La fecha de inicio debe ser dd/mm/aaaa.';
+    else if(corteErr) msg='Revisá la fecha de corte.';
+    else if(desde>corteMs) msg='La fecha de inicio es posterior a la fecha de corte.';
+    else if(consultando) msg='Consultando…';
+    else if(desde>=SR_F0&&!srTieneIndice(desde)) msg=(SR.estado[C.iso(desde)]==='err')?'No pude consultar el índice de esa fecha.':'Córdoba no tiene índice para esa fecha. Probá con el día siguiente.';
+    if(msg){ out('pas','<div class="manz-err">'+msg+'</div>'); return; }
+    try{
+      var s=MZ.E.seren(cap,desde,corteMs), total=C.r2(cap+s.pas+s.add);
+      out('pas',fmt(s.pas)); out('add1',fmt(s.add1)); out('add2',fmt(s.add2)); out('total','<b>'+fmt(total)+'</b>');
+      tot.cap+=cap; tot.pas+=s.pas; tot.add1+=s.add1; tot.add2+=s.add2; tot.total+=total; ok++;
+      SR.results.push({desc:r.desc,cap:cap,desde:desde,pas:s.pas,add1:s.add1,add2:s.add2,total:total});
+    }catch(e){ out('pas','<div class="manz-err">'+e.message+'</div>'); }
+  });
+  var t=C.r2;
+  SR.tot=ok?{cap:t(tot.cap),pas:t(tot.pas),add1:t(tot.add1),add2:t(tot.add2),total:t(tot.total),n:ok,corte:corteMs}:null;
+  ge('seren-res').innerHTML=
+    mzStat('Capital',fmt(t(tot.cap)))+
+    mzStat('Tasa pasiva',fmt(t(tot.pas)))+
+    mzStat('Capital + tasa pasiva',fmt(t(tot.cap+tot.pas)))+
+    mzStat('Adicional 2% (hasta 31/12/2022)',fmt(t(tot.add1)))+
+    mzStat('Adicional 3% (desde 01/01/2023)',fmt(t(tot.add2)))+
+    mzStat('Total de intereses',fmt(t(tot.pas+tot.add1+tot.add2)))+
+    mzStat('Total actualizado Seren',fmt(t(tot.total)),true);
+  ge('seren-usar').disabled=!ok;
+  srGuardar();
+}
+function srUsar(){
+  var T=SR.tot; if(!T||!T.n) return;
+  var p=mzPanel();
+  ge(p+'-dem').value=T.total.toFixed(2);
+  SR.aplicado[p]={total:T.total,cap:T.cap,pas:T.pas,add1:T.add1,add2:T.add2,corte:T.corte,filas:SR.results.slice()};
+  upd(p);
+  ge('seren-msg').textContent='Listo: se cargó '+fmt(T.total)+' como demanda actualizada ('+(p==='n'?'CA Nuevo':'CA Viejo')+').';
+}
+function srCargarMensuales(){
+  var C=ManzCalc, extra={};
+  (ge('manz-feriados').value.match(/\d{1,2}\/\d{1,2}\/\d{4}/g)||[]).forEach(function(s){ var ms=C.parseDMY(s); if(ms!=null) extra[C.iso(ms)]=1; });
+  var k=Math.max(1,parseInt(ge('seren-khabil').value,10)||4), off=Math.max(0,parseInt(ge('seren-desplaz').value,10)||0);
+  var lineas=ge('seren-pegado').value.split(/\r?\n/), nuevas=[], malas=[];
+  var nf=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  lineas.forEach(function(ln,i){
+    if(!ln.trim()) return;
+    var m=/^\s*(\d{1,2}\/\d{4}|\d{1,2}\/\d{1,2}\/\d{4})\s*[;\t ]\s*(.+)$/.exec(ln);
+    if(!m){ malas.push(i+1); return; }
+    var cap=C.parseMoney(m[2]); if(!(cap>0)){ malas.push(i+1); return; }
+    var desde, desc;
+    if(/^\d{1,2}\/\d{4}$/.test(m[1])){
+      var pp=m[1].split('/'), mo=+pp[0], y=+pp[1];
+      if(mo<1||mo>12){ malas.push(i+1); return; }
+      var v=mzDiaHabil(y,mo,k,extra); if(v==null){ malas.push(i+1); return; }
+      desde=C.fmtDMY(v+off*C.DAY); desc='Diferencia '+String(mo).padStart(2,'0')+'/'+y;
+    } else { desde=m[1]; desc='Diferencia'; }
+    nuevas.push(srFila(desc,nf.format(cap),desde));
+  });
+  if(nuevas.length){
+    var existentes=SR.rows.filter(function(r){return r.cap||r.desde;});
+    SR.rows=existentes.concat(nuevas); srConstruir(); srRecalcular(); ge('seren-pegado').value='';
+  }
+  ge('seren-toast').textContent=nuevas.length?('Se agregaron '+nuevas.length+' conceptos.'+(malas.length?' Revisá las líneas '+malas.join(', ')+'.':'')):(malas.length?'No pude leer las líneas '+malas.join(', ')+'.':'No hay líneas para cargar.');
+}
+function srReiniciar(){
+  SR.rows=[srFila('','','')]; SR.aplicado={v:null,n:null};
+  ge('seren-corte').value=ManzCalc.fmtDMY(mzHoy());
+  ge('seren-msg').textContent='';
+  try{ localStorage.removeItem(SR.KEY); }catch(e){}
+  srConstruir(); srRecalcular();
+}
+function srIniciar(){
+  var s=null;
+  try{ s=JSON.parse(localStorage.getItem(SR.KEY)||'null'); }catch(e){}
+  if(s&&Array.isArray(s.rows)&&s.rows.length){
+    SR.rows=s.rows.map(function(r){return srFila(r.desc,r.cap,r.desde);});
+    ge('seren-corte').value=s.corte||ManzCalc.fmtDMY(mzHoy());
+  } else {
+    SR.rows=[srFila('','','')];
+    ge('seren-corte').value=ManzCalc.fmtDMY(mzHoy());
+  }
+  ge('seren-filas').addEventListener('input',function(e){
+    var inp=e.target, tr=inp.closest('tr'); if(!tr||!inp.dataset.f) return;
+    var r=SR.rows.filter(function(x){return String(x.id)===tr.dataset.id;})[0];
+    r[inp.dataset.f]=inp.value; srRecalcular();
+  });
+  ge('seren-filas').addEventListener('click',function(e){
+    var id=e.target.getAttribute&&e.target.getAttribute('data-del'); if(!id) return;
+    SR.rows=SR.rows.filter(function(x){return String(x.id)!==id;});
+    if(!SR.rows.length) SR.rows.push(srFila('','',''));
+    srConstruir(); srRecalcular();
+  });
+  ge('seren-agregar').addEventListener('click',function(){ SR.rows.push(srFila('','','')); srConstruir(); srRecalcular(); });
+  ge('seren-limpiar').addEventListener('click',function(){ SR.rows=[srFila('','','')]; srConstruir(); srRecalcular(); });
+  ge('seren-corte').addEventListener('input',function(){
+    Object.keys(SR.estado).forEach(function(k){ if(SR.estado[k]==='err') delete SR.estado[k]; });
+    srRecalcular();
+  });
+  ge('seren-hoy').addEventListener('click',function(){ ge('seren-corte').value=ManzCalc.fmtDMY(mzHoy()); srRecalcular(); });
+  ge('seren-usar').addEventListener('click',srUsar);
+  ge('seren-cargar').addEventListener('click',srCargarMensuales);
+  srConstruir(); srRecalcular();
+}
+
 /* Guardado automático del caso en este navegador (el jus y la UE no se guardan: se consultan al abrir) */
 var CASO_KEY='calc-honorarios-caso-v1';
 var SLIDERS_DEF={a:{bsl:20,csl:22.5},d:{bsl:30,csl:22.5}};
@@ -1459,7 +1696,8 @@ function guardarCaso(){
         c104:ge(p+'-a-104').checked,
         bsl:{a:ge(p+'-a-bsl').value, d:ge(p+'-d-bsl').value},
         csl:{a:ge(p+'-a-csl').value, d:ge(p+'-d-csl').value},
-        manz:MZ.aplicado[p]
+        manz:MZ.aplicado[p],
+        seren:SR.aplicado[p]
       };
     });
     localStorage.setItem(CASO_KEY,JSON.stringify(s));
@@ -1486,6 +1724,7 @@ function restaurarCaso(){
       }
       var c=ge(p+'-a-104'); c.checked=!!d.c104; c.closest('label').classList.toggle('on',c.checked);
       MZ.aplicado[p]=(d.manz&&Array.isArray(d.manz.filas))?d.manz:null;
+      SR.aplicado[p]=(d.seren&&Array.isArray(d.seren.filas))?d.seren:null;
       ['a','d'].forEach(function(side){
         if(d.bsl&&d.bsl[side]!=null) ge(p+'-'+side+'-bsl').value=d.bsl[side];
         if(d.csl&&d.csl[side]!=null) ge(p+'-'+side+'-csl').value=d.csl[side];
@@ -1510,10 +1749,12 @@ function nuevoCaso(){
   });
   try{ localStorage.removeItem(CASO_KEY); }catch(e){}
   mzReiniciar();
+  srReiniciar();
   upd('v'); upd('n');
 }
 
 mzIniciar();
+srIniciar();
 restaurarCaso();
 upd('v'); upd('n');
 autoJusUE();
