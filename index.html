@@ -62,6 +62,10 @@ a{color:var(--ac)}
   .print-steps td:first-child{width:24%;font-weight:700}
   .print-steps .pi{text-align:right;white-space:nowrap}
   .print-steps tr{page-break-inside:avoid}
+  .print-manz{font-size:11px}
+  .print-manz th{width:auto}
+  .print-manz .pi{text-align:right;white-space:nowrap}
+  .print-nota{font-size:10.5px;color:#222;margin:-6px 0 12px}
 }
 .sum-row.total .sum-v{font-size:19px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -77,6 +81,37 @@ a{color:var(--ac)}
 .sb.on{background:var(--ac-bg);border-color:var(--ac-bd);color:var(--ac-tx)}
 .info{font-size:12px;color:var(--ac-tx);background:var(--ac-bg);border-radius:var(--r);padding:10px 13px;border-left:3px solid var(--ac);margin-top:10px;line-height:1.55}
 .info b{font-size:13px}
+.manz{margin:0 0 12px;border:1px solid var(--ac-bd);border-radius:var(--r);background:var(--ac-bg)}
+.manz>summary{cursor:pointer;padding:9px 12px;font-weight:700;font-size:13px;color:var(--ac-tx);list-style:none;user-select:none}
+.manz>summary::-webkit-details-marker{display:none}
+.manz[open]>summary{border-bottom:1px solid var(--ac-bd)}
+.manz-body{padding:12px;background:var(--wh);border-radius:0 0 var(--r) var(--r);display:flex;flex-direction:column;gap:10px}
+.manz-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.manz-aviso{font-size:12px;color:var(--wa-tx);background:var(--wa-bg);border:1px solid var(--wa-bd);border-radius:var(--r);padding:8px 10px}
+.manz-tablewrap{overflow-x:auto;border:1px solid var(--bd);border-radius:var(--r)}
+.manz-tbl{width:100%;min-width:780px;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.manz-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--tx3);text-align:left;padding:6px;border-bottom:1px solid var(--bd);background:var(--s2)}
+.manz-tbl td{padding:5px 6px;border-bottom:1px solid var(--bd);vertical-align:top}
+.manz-tbl tr:last-child td{border-bottom:none}
+.manz-tbl .r{text-align:right;white-space:nowrap}
+.manz-tbl input{width:100%;border:1px solid var(--bd);border-radius:6px;padding:5px 7px;font-size:12px;font-family:var(--f);color:var(--tx);background:var(--wh)}
+.manz-err{color:#c92a2a;font-size:11px;white-space:normal;text-align:left}
+.manz-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;background:var(--ac-bg);color:var(--ac-tx);margin-top:2px}
+.manz-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.manz-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.manz-stat{background:var(--s2);border-radius:var(--r);padding:8px 10px}
+.manz-stat .k{display:block;font-size:11px;color:var(--tx2);font-weight:600}
+.manz-stat .v{display:block;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.manz-stat.tot{background:var(--ac-bg);border:1px solid var(--ac-bd)}
+.manz-stat.tot .v{color:var(--ac-tx);font-size:16px}
+.manz-nota{font-size:11px;color:var(--tx3);line-height:1.5}
+ol.manz-nota{padding-left:18px;display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.manz-msg{font-size:12px;color:var(--ok-tx);font-weight:600}
+.manz-sub{border-top:1px solid var(--bd);padding-top:8px}
+.manz-sub>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--tx2)}
+.manz-sub[open]>*:not(summary){margin-top:8px}
+.manz-sub textarea{width:100%;min-height:80px;border:1px solid var(--bd);border-radius:var(--r);padding:7px;font-family:var(--f);font-size:12px;color:var(--tx);background:var(--wh)}
+.manz-sub .g2{margin-top:8px}
 .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:560px){.lgrid{grid-template-columns:1fr}}
 .lcol{border-radius:var(--rl);border:1px solid var(--bd);overflow:hidden}
@@ -200,8 +235,58 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo con el <a href="https://claude.ai/artifact/1WmCfddtdD7nCi4vVnPg9V" target="_blank" rel="noopener">Actualizador Manzanelli</a>.<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo (🧮) o con el <a href="https://claude.ai/artifact/1WmCfddtdD7nCi4vVnPg9V" target="_blank" rel="noopener">Actualizador Manzanelli</a>.<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
       <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> · <a href="https://claude.ai/artifact/5LVGxhmjgD1QMyf9ybSAFB" target="_blank" rel="noopener">Actualizador SEREN</a></span></div>
+    </div>
+    <div id="manz-slot-v">
+      <details id="manz" class="manz">
+        <summary>🧮 Calcular el capital actualizado con Manzanelli</summary>
+        <div class="manz-body">
+          <div class="manz-row">
+            <div class="fld" style="max-width:210px"><label>Actualizar hasta (fecha de corte)</label><input type="text" id="manz-corte" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
+            <button type="button" class="sb" id="manz-hoy">Usar hoy</button>
+          </div>
+          <div class="manz-aviso" id="manz-aviso" hidden></div>
+          <div class="manz-tablewrap">
+            <table class="manz-tbl">
+              <thead><tr><th style="min-width:150px">Concepto</th><th class="r" style="min-width:120px">Capital</th><th style="min-width:105px">Desde</th><th class="r">Int. Seren</th><th class="r">Base art. 55</th><th class="r">Int. art. 55</th><th class="r">Total</th><th></th></tr></thead>
+              <tbody id="manz-filas"></tbody>
+            </table>
+          </div>
+          <div class="manz-actions">
+            <button type="button" class="sb" id="manz-agregar">+ Agregar concepto</button>
+            <button type="button" class="sb" id="manz-limpiar">Vaciar listado</button>
+          </div>
+          <details class="manz-sub">
+            <summary>Cargar diferencias mensuales</summary>
+            <p class="manz-nota">Pegá una línea por mes, con el mes (mm/aaaa) o la fecha de inicio (dd/mm/aaaa) y el monto. Para los meses, la fecha de inicio es el día hábil que indiques del mes siguiente (art. 128 LCT), más los días de desplazamiento.</p>
+            <textarea id="manz-pegado" placeholder="12/2018  20.642,32&#10;01/2019  22.712,19"></textarea>
+            <div class="g2">
+              <div class="fld"><label>Día hábil de vencimiento</label><input type="number" id="manz-khabil" value="4" min="1" max="15"></div>
+              <div class="fld"><label>Mora desde (días después del vencimiento)</label><input type="number" id="manz-desplaz" value="1" min="0" max="10"></div>
+            </div>
+            <div class="fld"><label>Otros días inhábiles (dd/mm/aaaa, separados por coma)</label><textarea id="manz-feriados" style="min-height:50px">04/03/2019, 05/03/2019, 08/07/2019, 18/04/2019, 19/04/2019, 24/02/2020, 25/02/2020, 23/03/2020, 24/03/2020, 09/04/2020, 10/04/2020, 10/07/2020</textarea></div>
+            <p class="manz-nota">Ya cuento como inhábiles los sábados, los domingos y los feriados fijos del 1/1, 2/4, 1/5 y 9/7.</p>
+            <div class="manz-actions"><button type="button" class="sb" id="manz-cargar">Agregar al listado</button><span class="manz-msg" id="manz-toast"></span></div>
+          </details>
+          <div class="manz-res" id="manz-res"></div>
+          <div class="manz-actions">
+            <button type="button" class="sb on" id="manz-usar">Usar este total como capital actualizado</button>
+            <span class="manz-msg" id="manz-msg"></span>
+          </div>
+          <p class="manz-nota" id="manz-cobertura"></p>
+          <details class="manz-sub">
+            <summary>Cómo se calcula</summary>
+            <ol class="manz-nota">
+              <li><b>Tramo Seren</b>, desde la fecha de inicio hasta el 05/03/2026: tasa pasiva (serie de la calculadora del Poder Judicial de Córdoba) más 2% mensual simple hasta el 31/12/2022 y 3% mensual simple desde el 01/01/2023. Mes de 30,416667 días.</li>
+              <li><b>Base del art. 55</b>: capital más la tasa pasiva del tramo Seren (sin los adicionales del 2% y 3%).</li>
+              <li><b>Tramo art. 55 (Ley 27.802)</b>, desde el 06/03/2026 hasta el corte: tasa pasiva del BCRA, acotada entre el piso (67% del techo) y el techo (CER más 3% anual).</li>
+              <li><b>Total</b>: capital más intereses del tramo Seren más intereses del art. 55.</li>
+            </ol>
+            <p class="manz-nota">Herramienta de apoyo, no un cálculo oficial: cotejá con las calculadoras originales antes de usar un importe en una resolución.</p>
+          </details>
+        </div>
+      </details>
     </div>
     <div class="g2">
       <div class="fld">
@@ -330,9 +415,10 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo con el <a href="https://claude.ai/artifact/1WmCfddtdD7nCi4vVnPg9V" target="_blank" rel="noopener">Actualizador Manzanelli</a>.<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo (🧮) o con el <a href="https://claude.ai/artifact/1WmCfddtdD7nCi4vVnPg9V" target="_blank" rel="noopener">Actualizador Manzanelli</a>.<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
       <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> · <a href="https://claude.ai/artifact/5LVGxhmjgD1QMyf9ybSAFB" target="_blank" rel="noopener">Actualizador SEREN</a>.<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">ver planilla Romero</a></span></div>
     </div>
+    <div id="manz-slot-n"></div>
     <div class="g2">
       <div class="fld">
         <label>Valor del jus ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
@@ -435,6 +521,132 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
 <div class="foot">Honorarios · Fuero Laboral · Córdoba · Art. 97 Ley 9459 · Ley 11.042<br>Jus y UE: <a href="https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/JUSyUnidadEconomica/1" target="_blank">Tribunal Superior de Justicia de Córdoba</a> · actualizar el jus manualmente cada mes</div>
 </div>
 
+<script>
+/* Motor del Actualizador Manzanelli (TSJ Córdoba, Res. 147 del 23/09/2026), copiado de la versión del 29/11/2026.
+   Tramo Seren hasta el 05/03/2026 + art. 55 Ley 27.802 desde el 06/03/2026. */
+/* Motor de cálculo: tramo Seren (hasta 05/03/2026) + art. 55 Ley 27.802 (desde 06/03/2026) */
+(function (root) {
+  var DAY = 864e5;
+  var F_START = Date.UTC(2016, 0, 1);
+  var SPLIT = Date.UTC(2023, 0, 1);
+  var SEREN_END = Date.UTC(2026, 2, 5);
+  var ART55_START = Date.UTC(2026, 2, 6);
+
+  function decodeF(enc) {
+    var toks = enc.trim().split(','), prev = 0, out = [];
+    for (var i = 0; i < toks.length; i++) {
+      var s = toks[i];
+      if (s === '_') { out.push(null); continue; }
+      var z = parseInt(s, 36);
+      prev += (z % 2 === 0) ? z / 2 : -(z + 1) / 2;
+      out.push(prev / 1e4);
+    }
+    return out;
+  }
+  function parseBCRA(txt) {
+    var m = {}, rows = txt.trim().split(';');
+    for (var i = 0; i < rows.length; i++) {
+      var p = rows[i].split('|');
+      m['2026-' + p[0]] = { pf: parseFloat(p[1]), cer: parseFloat(p[2]) };
+    }
+    return m;
+  }
+  function iso(ms) { return new Date(ms).toISOString().slice(0, 10); }
+  function parseDMY(s) {
+    var m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(s || '');
+    if (!m) return null;
+    var d = +m[1], mo = +m[2], y = +m[3], ms = Date.UTC(y, mo - 1, d), dt = new Date(ms);
+    if (dt.getUTCDate() !== d || dt.getUTCMonth() !== mo - 1) return null;
+    return ms;
+  }
+  function fmtDMY(ms) {
+    var d = new Date(ms);
+    return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
+  }
+  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function parseMoney(s) {
+    var t = String(s == null ? '' : s).replace(/[\s$]/g, '');
+    if (!t) return NaN;
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\./g, '');
+    else if (/^\d{1,3}\.\d{3}$/.test(t)) t = t.replace('.', '');
+    var v = parseFloat(t);
+    return isFinite(v) ? v : NaN;
+  }
+
+  function makeEngine(F, B) {
+    var bKeys = Object.keys(B).sort();
+    var lastB = Date.parse(bKeys[bKeys.length - 1]);
+    var firstB = Date.parse(bKeys[0]);
+
+    function fAt(ms) {
+      var i = Math.round((ms - F_START) / DAY);
+      if (i < 0 || i >= F.length) return undefined;
+      return F[i];
+    }
+
+    function seren(cap, desde, hasta) {
+      var f0 = fAt(desde), f1 = fAt(hasta + DAY);
+      if (f0 === undefined) throw new Error('La fecha de inicio es anterior al 01/01/2016, desde donde tengo cargada la tasa pasiva.');
+      if (f0 === null) throw new Error('Córdoba no publica índice de tasa pasiva para el ' + fmtDMY(desde) + ' (feriado). Usá el día siguiente.');
+      if (f1 == null) throw new Error('No hay índice de tasa pasiva para el ' + fmtDMY(hasta) + '.');
+      var pas = r2(cap * ((100 + f1) / (100 + f0) - 1));
+      var d1 = Math.max(0, Math.min(hasta, SPLIT) - desde) / DAY;
+      var d2 = Math.max(0, hasta - Math.max(desde, SPLIT)) / DAY;
+      var add1 = r2(cap * (2 / 30.416667) * d1 / 100);
+      var add2 = r2(cap * (3 / 30.416667) * d2 / 100);
+      return { pas: pas, add: r2(add1 + add2), add1: add1, add2: add2 };
+    }
+
+    function art55(base, desde, hasta) {
+      var g = B[iso(desde - DAY)], h = B[iso(hasta)];
+      if (!g) throw new Error('No tengo datos del BCRA para el ' + fmtDMY(desde - DAY) + '.');
+      if (!h) throw new Error('El BCRA no publicó datos para el ' + fmtDMY(hasta) + '. Elegí otra fecha de corte.');
+      var days = Math.round((hasta - desde) / DAY) + 1;
+      var pas = base * ((h.pf + 100) / (g.pf + 100)) - base;
+      var techo = base * (h.cer / g.cer * Math.pow(1.03, days / 365)) - base;
+      var piso = techo * 0.67;
+      var v = Math.max(piso, Math.min(pas, techo));
+      var regla = v === piso ? 'piso' : (v === techo ? 'techo' : 'tasa pasiva');
+      return { pas: r2(pas), techo: r2(techo), piso: r2(piso), interes: r2(v), regla: regla, dias: days };
+    }
+
+    function compute(cap, desde, corte) {
+      if (!(cap > 0)) throw new Error('El capital tiene que ser mayor que cero.');
+      if (desde > corte) throw new Error('La fecha de inicio es posterior a la fecha de corte.');
+      var s = { pas: 0, add: 0 }, base = cap, a = null;
+      if (desde <= SEREN_END) {
+        var hastaS = Math.min(corte, SEREN_END);
+        s = seren(cap, desde, hastaS);
+        base = r2(cap + s.pas);
+        if (corte >= ART55_START) a = art55(base, ART55_START, corte);
+      } else {
+        a = art55(base, desde, corte);
+      }
+      var art = a ? a.interes : 0;
+      return {
+        cap: cap, pas: s.pas, add: s.add, serenInt: r2(s.pas + s.add), base: a ? base : 0,
+        art: art, regla: a ? a.regla : '', total: r2(cap + s.pas + s.add + art)
+      };
+    }
+
+    function setExtra(ms, pf, cer) { B[iso(ms)] = { pf: pf, cer: cer }; }
+    var last = B[bKeys[bKeys.length - 1]];
+    return { compute: compute, seren: seren, art55: art55, setExtra: setExtra, lastData: lastB, firstData: firstB, lastPf: last.pf, lastCer: last.cer };
+  }
+
+  var api = {
+    decodeF: decodeF, parseBCRA: parseBCRA, makeEngine: makeEngine, parseDMY: parseDMY,
+    fmtDMY: fmtDMY, parseMoney: parseMoney, iso: iso, r2: r2, DAY: DAY,
+    SEREN_END: SEREN_END, ART55_START: ART55_START
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ManzCalc = api;
+})(typeof window !== 'undefined' ? window : this);
+
+var MANZ_F = ManzCalc.decodeF("ae5wi,94k,94s,950,956,64u,95i,8ri,7vm,6uc,6ug,6uk,86w,8ow,7nk,808,7ew,7f0,7f6,80s,8ko,7xi,7l4,7u8,7ue,7ui,85g,8nk,7pk,8d4,7yw,7z0,7z6,8s6,84w,7u8,858,7wc,7wg,7wm,7ws,7ww,7ew,92w,8bw,8c2,8c8,8p4,8pa,83m,8ic,824,82a,82e,8di,86e,84q,7tw,6x2,6x6,6xa,8aw,8x0,7ne,7i0,8mi,8mo,8mu,8ue,95k,8yg,870,7zs,7zy,804,9fu,a0a,972,9ay,9ii,9iq,9iy,9fg,a00,94s,94y,954,95c,95i,920,acm,9ua,9l8,90y,914,91c,8xs,9za,8wa,8sq,8fs,8fy,8g4,8ga,9hy,96w,9au,6n2,6n6,6na,9sc,a9i,9a0,9uw,734,738,73c,8xm,9xo,9is,a00,8um,8us,8uy,9lo,9ns,96w,9ke,8vw,8w2,8wa,97u,9uw,9c2,a4s,9ps,9q0,9q8,9y2,adk,9n2,a6e,9pe,9pm,9ps,9tu,aoq,ap0,9ky,9wo,9ww,9x4,acq,amk,9vu,9eo,994,99a,99g,9di,aam,8f0,92g,8uw,8v2,8v8,9qi,afy,93k,9v0,9v8,9vg,9vm,9vu,9y0,alm,a4c,8xi,8xo,8xw,8y2,9js,8es,8qq,7zc,7zi,7zm,8ne,95a,802,8a2,8a8,8ae,8ai,7qw,9ae,8ey,8j2,7ni,7nm,7nq,8jm,8to,880,7ma,8o6,8oc,8oi,8qo,8ou,8wy,8r6,7ve,7vk,7vo,8xq,8ry,7i2,848,70a,70e,70i,88q,86w,7gy,8h6,7t8,7te,7ti,7tm,8ny,926,886,7s6,7sa,7sg,7ee,954,8f2,7x0,8pg,8pm,8ps,8lw,8y6,7fm,8e8,6ti,6tm,6to,7yi,84q,6u0,6y6,76g,76k,76o,85g,8bq,7lc,6qs,7ji,7jm,7jq,7q0,80c,73q,7se,6zu,6zy,702,7sw,818,7n0,7gy,6wg,6wk,6wo,7d8,7vw,7bg,6x4,68e,68i,68k,68o,6xk,852,7qq,7aa,7ae,7ai,7am,81o,6do,6wg,72q,72u,72y,7w4,8ey,7s8,8lg,6v8,6va,6ve,66g,83c,71y,7ci,6pm,6pq,6pu,6w6,76q,78y,5i6,6wk,6wo,6ws,7hu,7fu,6x2,7bu,6ko,6kq,6ku,71q,7mw,6j0,6ri,78g,78k,78o,78s,7lk,7u2,7fg,62y,632,634,6ws,714,63c,63g,63i,63k,63o,6gg,7zo,6aa,6gq,68c,68e,68g,706,6tw,66m,6nq,6d6,6d8,6da,694,6ui,6hu,5o0,716,71a,71e,6x8,7ca,emb,6g,yeg,6ee,6ei,1bsp,6d,1u06,7fa,5ra,5rc,5re,66i,70o,6b0,6hi,5ty,5u0,5u2,6us,6uu,62w,6ok,6v4,6v8,6va,69s,80g,6c6,7pw,6rg,6rk,6rm,7m0,6ni,5zq,5zu,6cw,6d0,6d2,736,714,6ju,6wy,7ca,7cc,7cg,6bm,7ai,6mo,746,67k,67m,67q,67s,67w,6vy,85u,6yc,6yg,6yk,6wg,734,68k,6ls,66i,66m,66o,6dc,784,6di,6xc,6fu,6fy,6g0,6vi,6vk,6p2,6vs,6vu,6vy,6w2,6ei,7r2,7ms,5uw,6cm,6cq,6cs,7ya,77w,6jo,5mk,3lc,3le,3le,6v2,768,6hy,6i0,6i4,6i6,6ia,6r8,7om,6my,6ri,67k,67o,67q,6ru,70u,6j4,6ys,6ck,6co,6cq,6cu,61q,788,8a8,61y,622,624,6xi,78s,6fs,6be,5vs,5vu,5vw,70c,6p8,62u,7bu,6n8,6nc,6ne,6pq,7ek,6wo,6wq,6nu,6nw,6o0,7f4,73y,6xa,5qi,6og,6oi,6om,7di,74m,66s,7mu,606,608,60a,6w2,7is,5y8,5yc,5kq,5ku,5kw,7ja,7je,7ag,7lw,6je,6jg,6jk,76e,7k4,6oc,6qq,68k,68m,68q,5ss,7n2,6i2,6kg,5qs,5qu,5qy,7s6,7no,5y0,6na,60g,60i,60m,62y,7jq,6ca,6q4,5n6,5n8,5na,748,7fs,65w,6zw,6m6,6ma,6mc,6oq,6y0,66g,7iy,6re,6rg,6rk,6rm,7a6,602,6pk,7ag,7ak,7ao,71i,8bu,6uq,7dc,6eo,6es,6eu,6ey,7n2,8co,7l0,6ok,6oo,6oq,8aw,7us,6to,6w4,648,64a,64c,82c,7qu,73m,6po,6bs,6bu,6bw,7re,80u,6x8,6sm,6o2,6o4,6o6,81g,7s8,8fq,6cu,79s,79w,79y,7qi,8bq,6rg,7js,7cu,7cw,7d0,7fg,8eu,6wu,7ki,6e4,6e6,6ea,792,7ky,7ps,7ni,7e6,7ea,7ee,7eg,7c8,8x2,7t0,75e,75i,75m,782,8t2,78a,8vo,7au,7ay,7b2,88g,8fo,7bc,7za,76s,76w,770,772,8bq,8si,7qi,84y,852,856,8t6,8ta,85k,6tq,8mi,8mm,8ms,8mw,8u8,8ws,91o,7zg,7zk,7zo,8v0,8xk,8gw,89s,9oe,9ok,9oq,8r8,988,83c,6f0,6f4,6f6,6f8,8fy,9sc,88y,8bi,84c,84g,84k,796,97k,7e8,7o0,8vu,8w0,8w4,8wa,9ay,9ie,8ru,8pi,8po,8ps,8py,8q2,92e,97e,7zm,7zq,7zu,82e,9ai,7gk,8yk,7xy,7y2,7y6,884,990,8n2,8po,8di,8dm,8ds,bsk,9ey,8bq,6tk,8ee,8ei,8eo,ba6,9kw,7vc,6ws,8z2,8z6,8zc,a7y,924,72e,7hc,5wa,5wc,5wg,5wi,5wk,75e,a6q,8y8,8ye,8yi,8m8,6tk,5kq,9xs,8ro,8rs,8ry,8kk,ase,8de,8ni,8q4,8q8,8qe,77e,a24,7z8,89c,7hw,7hy,7i2,93w,9lk,87i,78g,9w0,9w6,9wc,ae2,aja,8di,862,9n2,9n8,9ne,9ni,9v8,84a,84e,84i,84m,84q,84u,a1a,aqq,9p0,8d0,8d4,8d8,712,9xa,8io,934,8ba,8be,8bi,79e,9dy,5x2,a8q,a8w,a92,a98,8wy,ama,8uo,9a6,82u,82y,832,836,838,aie,9t0,9o2,9o8,9oc,aqy,aom,9wk,b6w,acc,aci,aco,bki,anc,bao,bl6,cb4,cbc,cbm,b98,c6y,bhe,bhm,bhu,bi2,bia,av6,cvu,bdq,ado,8va,8ve,8vi,8vo,dcu,9om,azo,ahm,ahs,ai0,c0w,cwc,aqg,ao0,b92,b9a,b9i,bzu,d0o,d0w,ciw,dp0,dpa,dpm,dv4,9se,dt2,d8e,bmu,bn2,bna,bi8,cbg,bvu,e5s,cuo,cuy,cv6,cvg,hn0,fyy,efy,cjg,cjq,cjy,diq,f2o,dra,ecu,eig,eis,ej4,e0u,g6a,dyu,csg,j8a,j8u,j9g,fi6,ix8,dtg,d0a,cke,cko,ckw,f4k,ik4,dq8,bv4,f3a,f3m,f40,ff4,f20,dpq,gko,epk,epw,eq8,eqk,fsu,gpq,g78,fgi,fgu,fh8,ei8,ifw,due,eb4,cn8,cni,cnq,g5u,hm4,g6o,gks,fr2,frg,fru,fmq,jwk,gsu,h48,gio,gj4,gji,ima,js2,hyk,m3o,mcm,mde,me6,kks,k7m,da6,o5g,ohe,oia,oj6,j0c,lf4,jnu,law,kgy,khk,ki8,m2o,new,mcm,nx8,kag,kb2,kbo,kca,r7s,pjc,qvy,r5g,r6k,r7m,sc4,rfi,pi2,n8w,nfe,ng6,nh0,vd6,tog,mre,oda,nlk,nme,nn8,so6,spc,pso,ptm,nai,nba,nc4,qbm,q14,o7m,m7y,p28,p34,p42,p4y,qxs,sf2,sg8,o9w,oaq,obk,ozu,tt6,oyw,2r54,1dmb,osq,otm,p6a,rnk,p86,p92,lhi,li6,lis,ooi,pg4,mns,o38,m1e,m22,m2q,l9g,qiq,mdy,mto,qcg,qde,qee,qfc,qgc,s8g,r6g,pg4,ph0,phw,pis,pjo,pnm,rd8,ppi,pqg,prc,tl8,pwc,r42,p0k,p4i,p5c,p68,oxw,oyq,nm8,p3g,nhm,nie,nj4,ol2,rse,ojq,jt8,k02,k0k,k14,qz6,q86,nqm,lxm,mnc,mo2,moq,p8e,q1g,mu4,ngw,lne,lo0,lom,mxi,nx0,kbu,lei,j4g,j4w,j5e,lgq,kv2,jjq,lc4,iie,iiu,ija,krw,m1a,m54,lw6,ivi,iw0,iwg,iwy,ixe,j14,n2q,k4y,k5i,k60,mfe,nvq,ldw,mkm,mv0,mvo,mwe,od0,pdg,oy2,n92,nd0,ndq,nee,pew,pzc,otq,pko,ovc,ow4,owy,pra,ps4,pme,qgu,ody,oeq,ofi,sko,t5i,pp2,s78,pu6,pv0,pvu,sky,u30,s34,s44,s54,s64,s74,tc6,vva,tl4,ugc,uku,um0,un6,v8g,t4c,t5e,pm4,u8i,u9o,uas,t7c,xd8,uea,wi0,tio,tjq,tku,vz2,x1s,tro,wqo,uhy,uj2,uk8,w0u,vkw,vbs,ypa,vz0,w08,w1i,xf2,za0,0,1n0y,x9u,xb6,xci,tzw,xzy,vpm,wps,v3k,v4q,v5w,yia,yco,uae,wki,uxu,uz0,v04,v1a,ypa,z8e,z9u,vki,vlo,vmu,ztg,z62,vxs,wkg,u0k,u1m,u2o,ulq,ufm,syk,uhq,rb2,rby,rcs,rdo,rek,vnw,z0k,v0w,v20,v34,wj8,y32,tnu,qqi,v50,v64,v78,vy0,xlw,usa,xze,vgo,vhs,viy,x76,yke,t98,uiq,t7g,t8g,t9e,whu,z7o,up6,rtg,q2k,q3c,q42,10fs,zr6,10ba,11hw,zrs,zt8,zum,zw2,10ve,1612,12y8,12ku,12mg,12o4,15ju,16fy,12hy,12r6,zb4,zci,zdw,z3q,15xo,w3a,13wm,yxy,yza,z0m,zl8,17yq,10uu,156o,13ew,13gk,13i8,14qk,166q,13ng,xug,15sk,15ue,15wa,16ds,18tk,14yw,16vc,13vc,13x2,13yq,14zw,151o,z9k,1512,xwm,xxu,xz2,13fm,13t8,1174,15ga,1064,107i,108u,10a8,13c4,1664,12b8,11cg,11dw,11fc,zw2,15bq,12g8,15j6,10m8,10nm,10p0,13si,15b4,111m,11b8,xte,xuk,xvq,10jm,11ds,11f8,u80,zfg,zgq,zi0,1040,11j2,w52,rai,wno,woq,wpu,wqw,z3o,z0q,zva,wvg,wwk,wxm,xs6,10mc,xys,xvq,u16,u22,u2y,vrc,ydo,s9o,wbc,t5a,t64,t6y,sz8,zag,s2q,w10,tfo,tgi,thc,swo,y2e,rrc,ras,seg,sf8,sg0,uzo,v0m,v1k,w9s,w24,w34,w44,vns,voq,vpq,uj2,vn8,vo8,vp6,twi,txe,pog,tz0,rfi,rg8,rgy,tp0,sze,oty,r26,pcw,pdi,pe4,qio,tqo,nlc,q2w,n92,n9m,na4,mx8,tdq,nkq,ppa,lhm,li2,lii,k9y,s0m,ojs,p2c,nby,nci,nd0,qi4,s9q,oww,pt0,obg,oc0,ock,q90,rwe,owi,qoi,nxe,nxy,nyg,nz0,nzi,prs,rxq,oae,oay,obi,oc2,nua,mgg,p54,mm2,mmi,mn0,n5u,oym,l9u,nyw,lt6,ltm,lu2,mqs,oam,lqs,n62,iam,iaw,ib8,ibi,ibu,jhy,m38,i86,i8i,i8s,kpm,kq0,k32,kve,ewu,ex2,exa,kio,k0c,f7e,f7m,f7u,f80,f88,g0o,imu,f8y,egw,dfc,dfi,dfo,du0,h42,e3u,dza,dbu,dc0,dc6,fba,hf2,d38,f76,f7e,f7m,f7s,f3a,iws,f8g,gyc,fdo,fdw,fe2,hrs,glc,er0,iga,h52,h5c,h5m,i36,mui,jfg,krc,jbe,jbq,jc2,jce,itm,lqw,l3g,iuo,iuy,iva,jjk,n4y,k88,nyk,lui,luy,lvc,mtc,phm,ldi,k6m,jsk,jsw,jta,jtm,ona,qj4,pcg,mju,mka,mkq,ogs,om4,kqe,j9g,lfc,lfs,lg6,ncg,o62,is8,koo,ktw,kua,kuo,o3u,ons,l0s,l16,l1k,l1y,l2c,oby,r6w,mgm,k0w,o92,o9k,oa4,ofi,qcm,mey,mp8,l2m,l30,l3e,k5a,qb8,ljg,n70,jn2,jne,jnq,lqa,r3c,mb0,odo,mlu,mma,mmo,pt4,ob6,kgk,q4m,n3y,n4e,n4u,n5a,mbu,ska,rh6,o18,o1q,o28,p1q,qg6,n4q,qha,mbm,mc2,mcg,paa,q9y,miw,ql2,nj2,njk,nk0,pj0,rx4,mr8,mro,ldk,ldy,lec,r62,rvy,ntw,k6e,r3a,r3w,r4i,ra6,skg,o7o,osi,mom,mp2,mpi,qjk,req,nlm,ogq,mmq,mn6,mnk,qd4,s86,mu6,q4k,npw,nqe,nqu,nrc,o22,sn0,r8c,p8w,p9e,p9y,ov0,wgg,r1m,thw,psc,psw,ptg,qze,ug6,qas,s1k,p16,p1o,p28,rdy,uag,odu,s0m,s18,s1w,s2i,pwu,vq4,q8i,mgs,sla,sly,smm,v4a,w5o,s90,xd6,u6o,u7e,u86,u8w,w0q,y36,wi8,tqy,trm,tsc,uos,wri,qbc,w2m,rds,rec,rey,rfk,rg6,vge,z5y,vcq,vdi,vea,rpm,yue,tok,uam,rmy,rnk,ro6,xn6,ypi,sbs,sce,sd2,sdo,sec,rd6,10cu,_,1p4m,ule,um4,umu,wb2,114q,vgc,qck,ojs,ok8,okq,y9a,y4s,spu,x4e,tny,tom,tpa,wlq,10eu,tb6,xa2,tt0,ttq,tue,t3m,usq,rgg,zka,w8g,w98,wa2,yae,v3k,rfo,zfg,vme,vn6,vny,uly,105w,tvq,wtw,uje,uk4,uku,ulk,um8,101s,12p8,z0u,z1s,z2q,zvk,10da,uyg,tvw,s6s,s7e,s80,101g,1082,v96,u6g,smq,snc,sny,101s,zlu,vec,z6q,vfw,vgm,vhe,y0u,11za,vpi,umg,r02,r0m,r14,124e,133k,134o,x5c,100u,101u,102s,xk8,1218,wz2,wzw,x0o,x1i,x2a,zyk,14ak,ywc,xbk,vwg,vx6,vxy,113k,11lw,wnm,1020,w22,w2s,w3k,vyi,138i,wt8,11cw,xtw,xuq,xvk,wxc,12me,xgm,11jk,w7g,w88,w8y,10zs,xrg,svs,12j8,wum,wve,ww6,100w,135o,xmc,zxu,vuy,vvo,vwe,1262,11jg,wyg,132m,y5s,y6m,y7g,y8a,y94,11f2,1498,zhm,zii,zje,12vq,13ko,wme,vb4,uzs,v0g,v14,12q8,12ra,wrs,11b4,y5o,y6i,y7a,10ko,14aa,wri,ymu,wgw,who,wie,wj4,13go,14u8,wlo,uf6,ufu,ugg,11xg,14bo,w1u,11by,w9i,wa8,way,y0y,13bm,tam,z48,z52,z5y,z6s,y0k,15w6,wcm,12d6,wwq,wxi,wy8,108i,14py,wbw,s7i,11vm,11wm,11xm,y5y,13d4,wnm,12we,xqm,xre,xs6,13is,12uy,yq0,12qm,x7e,x84,x8u,119w,11au,uow,144w,yxi,yyc,yz6,z00,13x8,1502,157g,10uw,10vs,10wq,ytm,15pa,x3y,12f2,ykc,yl6,yly,14a8,15q2,yv0,zy4,z9g,zaa,zb4,13rm,157q,x8w,yc4,xn8,xo0,xoq,15jw,16h2,1030,v9u,11qk,11ri,11sg,15r4,158y,ytk,14ro,zro,zsi,ztc,13fu,16pe,z64,12ze,12gw,12hu,12is,12da,16wy,ym6,12zq,130q,131o,132o,133o,11b6,18fc,16a4,11kq,11lm,11mk,11ng,18z8,108q,13k8,10h4,10hy,10is,15oo,16te,11c4,151g,10gu,10ho,10ik,14ys,16gy,zo0,144m,xoc,xp2,xps,141k,13p8,yca,syg,15tc,15ug,15vk,16u4,16om,10xq,16xg,11x8,11y4,11z0,11zy,13pi,195s,14pe,12o4,12p2,12q0,16p0,18lq,11hk,13l4,115s,116m,117i,15ye,174a,175g,ya2,12h2,12i0,12iw,zbi,1aqc,10pa,13ky,11w6,11x2,11xy,17b2,16dw,ydy,ukk,ul4,ulq,uma,1500,19mc,1180,14pa,14qa,14rc,14sc,11qg,1b6o,143q,1624,10ok,10pc,10q6,10xy,19h6,116s,1buy,14qi,14ri,14si,17je,1d70,13ws,17mw,14qu,14ru,14su,132k,1cuq,10z2,1cq8,16bg,16ck,16dm,19jm,19rw,12cc,1cs4,17pq,17qu,17s0,1a68,1azu,144g,15xi,13za,1408,1418,1ejq,1dzw,16pi,1cos,166c,167e,168g,1f7k,1fga,14xq,1c5a,18e6,18fc,18gi,18ho,18iu,1h5m,1jzw,1afw,1ah4,1aie,1hz0,1i0o,16zy,1bo0,1aak,1abs,1ad0,1dmo,1kj0,1baa,1eys,19by,19d6,19ec,1i5s,1k14,1a4g,1a5o,1ijg,1il4,1imu,1lxu,1o8e,1cuu,175g,198i,199o,19au,1l8i,1oro,1cx4,1ib2,1d7g,1d8u,1da6,1ihc,1ley,1c5y,1c7a,1c8m,1c9y,1cb8,1nca,1ufc,1ioo,1p62,1is8,1ity,1ivm,1o4w,1qwc,1j14,1n1s,1f58,1f6q,1f86,1lzi,1sbq,1kmk,1o1e,1hzm,1i18,1i2u,1pic,1roc,1hdq,1mao,1g76,1g8o,1ga6,1vli,1o1a,1o3a,1erm,1xjg,1xm4,1xos,1ucu,1wro,1wu8,1mn4,1ume,1uos,1ur8,1v92,1ugm,1lhc,1rsc,1nbc,1nd8,1nf6,1um2,1y4w,1mq6,1pti,1o4y,1o6w,1o8w,1s04,1ylc,1iqg,1l6s,1l8k,1laa,1lc2,1lds,1ikk,2afk,22o6,1wm4,1wom,1wr4,1tqk,283q,1sru,1txw,1uw2,1uye,1v0s,1yuw,25cs,1nno,20mm,1s8m,1sas,1scy,1xs8,23nq,1t88,2290,1sws,1syy,1t16,1uo4,1wzi,1lrc,1jb8,27b0,27ea,27hi,246u,23lg,1u5a,26x4,1uqm,1usw,1uv6,2av8,2fi6,283w,2d7m,22ky,22ns,22qm,2e9o,2ips,21e6,29ze,23mo,23pk,23sg,23vc,2wi0,2u4o,2izk,2hhg,2hlg,2hpi,2fym,32j4,2m94,2o06,2lkg,2lou,2lt6,2z02,2vw4,2ioi,2u28,2u7c,2uci,2uhm,2mui,34f0,2k9o,2tv8,2mng,2mru,2mw6,2s0q,32v0,2iz4,28zm,2nqu,2nv8,2nzo,3a5u,3ack,2w4q,3dtc,354e,35ai,35go,34ny,3gwy,2yy4,36vm,2zzo,3056,30aq,39zc,3bmo,2vdo,3efa,3emc,3etc,3f0e,3f7g,35iq,3kio,3fse,34t8,34z4,3550,321w,3jfw,32w0,38kg,3580,35dw,35js,3lbq,3j0s,35ts,3kx8,37ye,384i,38ak,3d1u,3l4q,2z34,3ctq,3280,32dg,32iy,3jxk,3fi4,2w0m,2u2g,3jvu,3k32,3kac,3mb0,3lzs,37lc,3h64,37eo,37ki,37qe,37w8,3ht0,3uly,3lwe,3f8g,3ff2,3flo,3r6q,3q2y,39ii,3n0y,3bqm,3bws,3c2y,3mge,3s0s,35m0,35ri,35x2,362k,3682,3ivk,40e4,39h2,3ha0,3awi,3b2g,3b8g,3k6e,3ndu,34l6,2z76,3qy4,3r5o,3rda,3li0,3x18,3gwi,3nha,3bos,3buq,3c0m,3n3q,3vyq,3fnc,3t0w,3gku,3gr6,3gxi,3m76,3hai,30dy,40bs,3jj8,3jpu,3jwe,3psk,3yu6,3eqo,3pj6,3fye,3g4k,3gaq,3ggw,460m,3ete,404k,3nwc,3o3a,3oa6,3ydc,4230,3k7m,3woo,3pvc,3q2e,3q9e,41c4,447k,3iwc,3jda,3g9w,3gfw,3glw,46xq,46vu,3o26,4138,3scg,3sjm,3sqs,3sxy,3t54,40ki,4df8,3t6c,3tdi,3tko,4afy,4bas,3vfw,43vi,3u0y,3u84,3ufa,469y,4fe2,3qr6,454k,3sp6,3sw4,3t32,40f0,4hyy,3vky,48us,3yt6,3z0q,3z88,4m8u,4pyg,49cq,3z7i,3zf0,3zmi,3zu0,41xy,4zb6,4bmk,4na4,4auy,4b3m,4bca,4kio,4srg,48wa,494m,49d0,49le,49ts,4qu8,4yuw,4cjg,4szi,4bf4,4bnm,4bw4,4nk4,4tdo,47e8,4jg2,4css,4d1c,4d9y,50x0,4un8,4e20,5ady,4q7w,4qhu,4qrw,4r1w,5wim,5y9q,5wdu,5i5q,5ij4,5iwi,5zok,5gbe,4v1a,5x6c,5cba,5cnq,5d06,63hs,607k,63pa,6bmq,5rmi,5s0u,5sf6,69zu,6hbq,61n4,622o,62i8,62xu,63di,66li,730e,68yg,5mko,6edo,6euu,6fby,6oyw,6sb0,5xmw,5yr6,5rni,5s18,5sey,6luc,6z7g,5vv2,6hju,6es2,6f8q,6fpi,6g6a,6gn2,6uks,79a4,6kbq,6kt0,6laa,6mi6,6ev4,5u5c,7e3i,6jlm,6k2k,6kji,6g5e,7bm4,6ev2,6xqc,69da,69sk,6a7u,6hhe,73ka,635i,76ui,6ila,6j1m,6jhy,6xsi,7f6s,6n9s,65w0,5vrc,5w4g,5whm,7asw,7br0,6js0,6jfs,6gc6,6grs,6h7e,7rd2,7jbw,6n1g,7jn2,6x6i,6xo6,6y5w,7i8y,7i0s,6q1u,79v2,6vgg,6vxo,6weu,7n9a,7l0a,96xc,9i7u,92zs,93tc,94my,95go,8yxw,9ri0,9auo,8y4g,8ywm,8zou,947k,a95w,90x2,9ahc,923e,92vs,93o8,9qdo,a5lc,8nwe,99xe,8tnm,8ue2,8v4k,9gi6,a7ia,8nys,98ms,9pgq,9qc8,9r7u,aat4,a8qi,9l6a,90ue,9z5a,a020,a0ys,9z7u,a5ga,9c04,apye,9r6m,9s1a,9sw4,9v3u,apcw,953q,aaws,92ji,939m,93zs,9tne,aerk,8tau,a7q8,a8mw,a9jm,aagg,abdc,9j5s,cm74,bx2a,b8ic,b9l2,banw,b1sk,co1y,c9ta,c1ku,bx2k,by9a,bzg4,d1kg,cn4w,bffe,cgxw,bh6s,bi9o,bjcm,bkfo,cjzu,cq70,bwu4,bm14,bn44,bo7a,couc,c11m,an1s,a952,dc32,ddhm,dewc,dgb6,ct9q,cyna,ddsi,cr06,cs9i,ctiw,ct8c,e7ag,ch88,d4z2,buug,bvww,bwze,cwm6,djmk,b6vg,9gaa,9gya,9hme,9iak,ccz8,e334,biok,c89y,ct1o,cu92,cvgi,bxdq,eana,ayaw,8s78,aehu,af9y,ag24,aguc,b756,bmro,c0ri,bg78,bh4s,bi2e,bj04,brek,c65w,bz5c,ark0,asd6,at6g,9zia,bgz2,9sqa,c8f0,b1e8,b28g,b32s,bjx0,c3s2,b258,cpuw,be40,bezq,bfvi,an7g,cq1y,az74,9weo,bwb0,bx94,by7a,csyo,cwhg,b0yk,apes,cels,cfma,cgmu,cn7q,cjxc,aspc,bose,b68c,b71i,b7uo,b8ny,b9ha,d2py,dmp4,cfne,cgn0,chmm,dpvw,dfmk,c3g0,d8u4,cd4k,ce36,cf1u,c7ko,e8fs,bz4y,d6hs,ck16,cl0c,clzk,bpxk,eo6k,c9rw,ctyg,cibo,cja2,ck8i,dhye,eieu,8urk,9nca,8z6w,8zoe,905u,9zse,a79o,9bfo,9k9k,9hcc,9hvm,9iew,9lqk,9odm,8kzs,8lfg,8lv4,8mau,8mqk,8n6a,8nm2,abey,aopw,a478,a4so,a5e6,a5zq,agjs,91qs,9tg4,8m6c,8mlq,8n14,89p8,8zgc,8e5i,8tte,8h5y,8hkq,8hzi,8m1u,913g,7tjo,8hfc,7dae,7dlg,7dwi,7lmg,6ij8,6iru,65jy,5ois,5opa,5ovs,69cy,5xjo,5acw,5ncw,5cy8,5d40,5d9s,63xk,60cu,57po,4otc,4e8q,4ecm,4egg,4jxa,4sgk,43a0,4fnq,40e6,40hc,40kk,4j50,4q6c,469m,4cja,43de,43go,43k0,4cxk,4u1k,3s7u,4boy,4a8s,4ace,4ag0,4jv6,4lj6,46v8,4dz0,4jj0,4jn2,4jr2,4jv4,4rs2,4y56,4y9y,4yeq,4yji,4yoa,55uk,53n8,4po6,4sxk,48ls,48pa,48sq,4vqw,4fbk,4k5u,56cs,4bpc,4bsy,4bwk,4v08,4v4q,574o,4zcs,4viu,4vne,4vry,55fq,53zm,4k7y,4p48,5jhw,5jns,5jto,5dly,5aki,5h3u,5ggs,5b0u,5b66,5bbk,5qp4,5ro8,5gm0,51he,4ye4,4yis,4yng,5mzc,5hi2,5344,5cyg,4s1k,4s5w,4sa6,5o1i,5ml6,4wr4,5h7m,55z8,5648,5696,5ejs,62bq,5n14,5cks,5qma,5qsg,5qyk,604q,6a4u,5vle,5lx6,5mwk,5n2g,5n8c,6c2s,69te,59ps,5n34,55va,5606,5652,5pco,6598,4vrs,5pu6,5k6o,5kcc,5khy,5ttk,5ztq,5ayq,62o4,5mzg,5n58,5nb0,6a2e,6b3o,64lm,6bhw,5z3u,5zaa,5zgq,6esg,6j7a,5u4i,6fe4,5jhe,5jmw,5jse,5ycw,6c3a,5a2q,6are,6ayi,6b5m,6bcq,65la,6ugs,63fc,606y,5qyi,5r4c,5ra8,6kks,6tci,63us,6cmk,6a8w,6afw,6amu,6zs8,70vs,6i5y,6hia,6yzc,6z7w,6zge,668e,6arc,6aya,59oa,5y8s,5yey,5yl4,5xvu,5ofk,59om,5wm8,5hvg,5i0o,5i5w,5ib6,5s4w,61z4,5zie,5smq,5ssi,5syc,5yey,68aw,62au,5yxo,64f4,64lk,64s0,68i8,67sw,5wf8,64lo,57rm,57w8,580w,4pbs,5lpc,4id4,4jcy,4v5k,4v9k,4vdk,5asi,5dmi,4lt0,3q82,4ymu,4yr0,4yv6,54eo,54j4,54nk,5k5y,5kb6,5kge,5klm,5i0u,5i5w,5ib0,5fpu,5n4u,5na6,5nfi,5oho,5elo,4nae,56mg,4jtw,4jxc,4k0s,50ni,5kyc,4z26,56j2,4q30,4q6q,4qag,4ojo,5h8o,4tdw,5eqe,4a5y,4a8y,4ac0,4q6u,5fay,4wwk,54fq,4qmk,4qq8,4qty,43mo,5cfc,546i,51i6,4nmi,4nq2,4ntm,55oe,514i,4fpc,50em,4fw6,4fze,4g2m,52p4,52tc,49rw,507k,4ifq,4ij2,4imc,51kk,4t76,4oky,4z2i,4fbq,4few,4fi2,4fl8,4foe,4vvw,56f0,50uk,50ym,512q,55xq,5cpe,4kac,50kq,4q7c,4qay,4qek,5h7o,5ao6,50ag,5aww,50iq,50mq,50qq,50uq,5k4o,5gfm,517m,564k,568u,56d2,5i0u,5eb4,5efq,5214,507m,50bm,50fk,5qmk,5qrs,57ko,5egy,4rbq,4rfa,4riu,5jsc,6tfm,6nu0,6o0y,6o7y,6oey,6olw,7gxq,6zpk,67ow,5r9e,616e,61c2,61hs,62mo,6ghu,5v42,5v9e,5ves,5vk4,5vpg,66oi,6ine,5kc6,5za0,5wgw,5wma,5wro,65ti,66yy,5lby,65au,6bes,6bkw,6br2,6ive,6c3i,5jdq,69fi,5tn4,5tsc,5txi,6d22,6i80,60ee,6dke,5rou,5rtw,5ryy,6a6w,63bo,5jck,69nq,5poc,5pta,5py8,637q,6dgq,5mc6,5zmq,5rog,5rtg,5ryg,5s3g,68h6,6lts,6iys,6j56,6jbk,6jhy,69ho,6nx4,5uic,66wy,5nmw,5nro,5nwg,6cmo,61is,5nao,5woe,5d9s,5de2,5dic,66ha,68p2,68uu,5mb6,684o,68ae,68g4,5v5m,5s6s,4y7m,4zco,5pg2,5pku,5ppm,64eg,6btw,6rku,736u,6jmy,6jt8,6jzi,6pdi,6urs,6lkc,6ils,6lwy,6m3c,6m9o,6utw,7uly,6nw0,792c,6rf0,6rlm,6rs8,7jc0,8j9w,8b60,8n04,8nau,8nlm,8nwe,9fkw,afog,angs,a4z6,9ezu,9fci,9fp6,aohm,aday,ahys,b8vm,b550,b5mm,b648,bx5s,bzuc,aak2,bkwo,aad6,aas0,ab6w,b2gm,ayn2,9lia,arz2,9ofk,9osm,9p5o,9y7g,97e8,8hj2,92ke,8oo4,8oyk,8p90,95zg,9xos,95k2,95vm,8a9a,8aio,8as4,8gkm,8hy8,7n6k,80qa,7vf2,7vnk,7vw0,8h9u,8jrq,7ueg,8gyg,8h86,8hhy,8hrq,9hso,axea,a73i,ccb2,c7bk,c7vo,c8fs,b844,aeae,9j5o,aak0,9swc,9t96,9tm0,bolu,a94k,a78y,9n6m,8f20,8fbg,8fku,8gzi,8cny,742y,749m,7kla,7ksw,7l0g,7d4y,6tnw,6jec,7a80,6cra,6cwk,6d1w,6sbu,70n2,6i6m,6wbq,6why,6wo6,6wug,6x0o,6rce,721g,6suq,692w,6980,69d2,6d16,6j26,5nee,5zbc,55wo,5604,563k,5670,5mvg,5pcu,57os,4yaa,4ydg,4ygm,5ums,5nmm,4rls,5d4q,4vcu,4vfu,4viw,5jh4,5g08,5g42,5g7u,630c,6354,639u,6npe,615o,61ac,61ey,5lyi,5m2i,5m6k,6gas,6iug,5ske,5rhc,6aum,6azm,6b4o,6b9q,6g8c,5zhk,727i,6p4c,6pa0,6pfq,78x2,7ire,7mky,7qeq,7wns,7wvo,7x3k,7uw8,7twc,7aoq,7782,6ai2,6an0,6ary,6aww,70po,6hbo,6yli,6geg,6gjo,6gou,6i28,6vpk,5w82,6ihu,68sm,68xi,692c,6976,69c0,798e,7ecc,7272,72d8,72je,7clk,7qdk,7rtg,7i4k,70ys,714u,71ay,6wi0,6xwo,6cw6");
+var MANZ_B = ManzCalc.parseBCRA("03-05|84749.9832|717.17819237481;03-06|84812.9387|717.91079131832;03-07|84875.6638|718.64413861309;03-08|84938.4353|719.37823502358;03-09|85001.2532|720.11308131501;03-10|85064.6727|720.84867825337;03-11|85128.4173|721.58502660547;03-12|85193.5993|722.32212713887;03-13|85256.6056|723.05998062192;03-14|85320.7722|723.79858782376;03-15|85384.9871|724.53794951432;03-16|85449.2503|725.20640921375;03-17|85512.1664|725.875485635;03-18|85575.6874|726.54517934708;03-19|85638.6964|727.21549091948;03-20|85699.7928|727.88642092226;03-21|85760.0921|728.55796992596;03-22|85820.4338|729.2301385017;03-23|85880.8179|729.90292722108;03-24|85941.2444|730.57633665624;03-25|86001.7134|731.25036737988;03-26|86059.9743|731.92501996517;03-27|86117.993|732.60029498586;03-28|86176.6144|733.2761930162;03-29|86235.2757|733.95271463099;03-30|86293.9768|734.62986040554;03-31|86349.8929|735.3076309157;04-01|86407.5416|735.98602673786;04-02|86463.8142|736.66504844893;04-03|86520.1234|737.34469662636;04-04|86576.4692|738.02497184812;04-05|86632.8517|738.70587469273;04-06|86689.2709|739.38740573923;04-07|86746.5783|740.0695655672;04-08|86802.7874|740.75235475676;04-09|86860.7381|741.43577388855;04-10|86918.1588|742.11982354377;04-11|86973.0552|742.80450430413;04-12|87027.9863|743.48981675189;04-13|87082.952|744.17576146985;04-14|87135.9543|744.86233904135;04-15|87186.4164|745.54955005024;04-16|87238.3379|746.38092265237;04-17|87289.718|747.21322232958;04-18|87340.8419|748.04645011565;04-19|87391.9957|748.88060704553;04-20|87443.1794|749.71569415533;04-21|87494.1062|750.5517124823;04-22|87544.2012|751.38866306486;04-23|87595.1867|752.22654694258;04-24|87646.2019|753.06536515618;04-25|87696.9591|753.90511874755;04-26|87747.7457|754.74580875976;04-27|87798.5617|755.58743623701;04-28|87848.2544|756.43000222469;04-29|87896.2443|757.27350776934;04-30|87946.8577|758.11795391868;05-01|87996.3455|758.96334172158;05-02|88045.8611|759.8096722281;05-03|88095.4045|760.65694648945;05-04|88144.9758|761.50516555804;05-05|88192.8381|762.35433048744;05-06|88241.885|763.20444233237;05-07|88293.8554|764.05550214876;05-08|88342.3785|764.90751099372;05-09|88391.5084|765.7604699255;05-10|88440.6656|766.61438000358;05-11|88489.8501|767.46924228857;05-12|88538.1901|768.32505784231;05-13|88586.2656|769.1818277278;05-14|88636.4036|770.03955300922;05-15|88683.6588|770.89823475195;05-16|88731.8132|771.53679651803;05-17|88779.9937|772.17588722698;05-18|88828.2004|772.81550731696;05-19|88877.3085|773.45565722645;05-20|88925.276|774.09633739433;05-21|88975.6056|774.73754825984;05-22|89024.5029|775.37929026256;05-23|89074.0118|776.02156384246;05-24|89123.5482|776.66436943986;05-25|89173.1121|777.30770749544;05-26|89222.7035|777.95157845027;05-27|89272.0295|778.59598274576;05-28|89321.3827|779.2409208237;05-29|89369.0026|779.88639312623;05-30|89418.7028|780.53240009587;05-31|89468.4306|781.17894217551;06-01|89518.1861|781.8260198084;06-02|89566.7932|782.47363343815;06-03|89615.1324|783.12178350875;06-04|89666.7345|783.77047046455;06-05|89716.0112|784.41969475027;06-06|89765.9042|785.069456811;06-07|89815.8249|785.7197570922;06-08|89865.7733|786.3705960397;06-09|89913.0925|787.02197409968;06-10|89961.9138|787.67389171873;06-11|90011.057|788.32634934376;06-12|90058.4526|788.9793474221;06-13|90106.761|789.6328864014;06-14|90155.0952|790.28696672973;06-15|90203.4553|790.9415888555;06-16|90251.8414|791.48970450621;06-17|90298.7704|792.03819999631;06-18|90346.9108|792.58707558902;06-19|90395.3737|793.13633154774;06-20|90445.3472|793.68596813608;06-21|90495.3483|794.23598561779;06-22|90545.377|794.78638425684;06-23|90593.6488|795.33716431737;06-24|90642.8392|795.8883260637;06-25|90692.6517|796.43986976033;06-26|90742.7894|796.99179567195;06-27|90791.7626|797.54410406343;06-28|90840.7622|798.09679519983;06-29|90889.7882|798.64986934639;06-30|90937.646|799.20332676852;07-01|90987.3217|799.75716773184;07-02|91037.6221|800.31139250214;07-03|91086.7542|800.86600134539;07-04|91137.1095|801.42099452775;07-05|91187.4926|801.97637231557;07-06|91237.9036|802.53213497537;07-07|91288.0428|803.08828277386;07-08|91336.71|803.64481597795;07-09|91387.2034|804.20173485471;07-10|91437.7246|804.75903967142;07-11|91488.2737|805.31673069553;07-12|91538.8508|805.87480819467;07-13|91589.4558|806.43327243667;07-14|91640.0887|806.99212368954;07-15|91688.9434|807.55136222147;07-16|91739.6313|808.04181862257;07-17|91793.0574|808.53257289635;07-18|91843.1998|809.0236252237;07-19|91893.3696|809.51497578566;07-20|91943.5668|810.00662476334;07-21|91993.7913|810.498572338;07-22|92044.0433|810.99081869097;07-23|92095.5318|811.48336400371;07-24|92147.3514|811.97620845781;07-25|92200.1075|812.46935223492;07-26|92252.8938|812.96279551686;07-27|92305.7103|813.45653848551;07-28|92358.254|813.95058132289;07-29|92407.4912|814.44492421112;07-30|92459.4861|814.93956733242;07-31|92510.9031|815.43451086916;08-01|92562.6524|815.92975500377;08-02|92614.4306|816.42529991882;08-03|92666.2378|816.92114579699;08-04|92715.9435|817.41729282107;08-05|92767.8074|817.91374117394;08-06|92821.8317|818.41049103863;08-07|92871.9257|818.90754259824;08-08|92923.8768|819.40489603602;08-09|92975.8569|819.90255153529;08-10|93027.866|820.40050927952;08-11|93079.5987|820.89876945228;08-12|93131.9714|821.39733223722;08-13|93186.2075|821.89619781815;08-14|93237.1101|822.39536637897;08-15|93288.9591|822.89483810368;08-16|93340.8369|823.4466954609;08-17|93392.7435|823.99892290981;08-18|93444.6789|824.5515206986;08-19|93499.7101|825.10448907565;08-20|93552.9328|825.65782828947;08-21|93607.4138|826.21153858876;08-22|93661.005|826.76562022237;08-23|93714.6268|827.32007343934;08-24|93768.2793|827.87489848887;08-25|93825.0385|828.4300956203;08-26|93881.2167|828.98566508318;08-27|93939.2752|829.5416071272;08-28|93993.0561|830.09792200222;08-29|94049.3348|830.65460995827;08-30|94105.6471|831.21167124556;08-31|94161.9931|831.76910611444;09-01|94218.064|832.32691481546;09-02|94272.9319|832.88509759932;09-03|94327.8317|833.44365471688;09-04|94384.6199|834.00258641919;09-05|94440.5136|834.56189295746;09-06|94496.4404|835.12157458305;09-07|94552.4003|835.68163154752;09-08|94605.9112|836.24206410258;09-09|94660.0734|836.80287250011;09-10|94715.8196|837.36405699216;09-11|94772.5306|837.92561783095;09-12|94828.032|838.48755526887;09-13|94883.5659|839.04986955848;09-14|94939.1323|839.61256095251;09-15|94992.2385|840.17562970385;09-16|95046.3099|840.64786033042;09-17|95101.9715|841.12035637978;09-18|95157.3536|841.59311800112;09-19|95211.2065|842.06614534372;09-20|95265.0898|842.5394385569;09-21|95319.0036|843.01299779013;09-22|95372.9479|843.48682319291;09-23|95427.2357|843.96091491485;09-24|95482.4939|844.43527310563;09-25|95539.3503|844.90989791504;09-26|95597.1804|845.38478949292;09-27|95655.0455|845.85994798921;09-28|95712.9456|846.33537355394;09-29|95765.5413|846.81106633722;09-30|95820.681|847.28702648924;10-01|95878.9954|847.76325416029;10-02|95936.0876|848.23974950071;10-03|95991.6402|848.71651266097;10-04|96047.2249|849.19354379158;10-05|96102.8418|849.67084304317;10-06|96159.1215|850.14841056643;10-07|96213.8564|850.62624651216;10-08|96273.0406|851.10435103122;10-09|96328.1562|851.58272427457;10-10|96386.4633|852.06136639324;10-11|96444.8056|852.54027753836;10-12|96503.1832|853.01945786114;10-13|96561.5961|853.49890751288;10-14|96618.1441|853.97862664495;10-15|96672.5057|854.45861540882;10-16|96727.2152|854.97756035401;10-17|96784.4947|855.49682047404;10-18|96841.8081|856.01639596032;10-19|96899.1554|856.5362870044;10-20|96958.7607|857.05649379791;10-21|97014.9048|857.57701653263;10-22|97073.9452|858.09785540044;10-23|97129.5189|858.61901059334;10-24|97187.6735|859.14048230345;10-25|97245.8629|859.66227072299;10-26|97304.0871|860.18437604432;10-27|97362.9843|860.70679845991;10-28|97418.4037|861.22953816233;10-29|97478.3281|861.75259534429;10-30|97535.7322|862.27597019861;10-31|97595.0892|862.79966291821;11-01|97654.4823|863.32367369616;11-02|97713.9115|863.84800272562;11-03|97771.7747|864.37265019987;11-04|97829.3514|864.89761631232;11-05|97888.2454|865.42290125649;11-06|97944.606|865.94850522602;11-07|98000.999|866.47442841467;11-08|98057.4245|867.0006710163;11-09|98113.8824|867.52723322492;11-10|98170.3728|868.05411523462;11-11|98226.8957|868.58131723965;11-12|98284.418|869.10883943433;11-13|98342.2963|869.63668201314;11-14|98398.9181|870.16484517066;11-15|98455.5724|870.69332910158;11-16|98512.2593|871.32514441879;11-17|98569.9485|871.9574182104;11-18|98628.6414|872.59015080908;11-19|98685.4279|873.22334254778;11-20|98741.9232|873.85699375966;11-21|98800.7184|874.49110477815;11-22|98859.5486|875.1256759369;11-23|98918.4138|875.7607075698;11-24|98977.314|876.39620001101;11-25|99033.9762|877.0321535949;11-26|99090.0207|877.6685686561;11-27|99145.4463|878.30544552947;11-28|99202.8553|878.94278455014;11-29|99260.2976|879.58058605346");
+</script>
 <script>
 var ETAPAS=[
   {id:'e1',label:'Demanda y contestación',pct:0.30},
@@ -846,6 +1058,18 @@ function htmlImpresion(p){
     });
     return tabla('Peritos',filas);
   };
+  var manzanelli=function(){
+    var a=MZ.aplicado[p];
+    if(!a||Math.abs(a.total-gv(p+'-capact'))>0.01) return '';
+    var C=ManzCalc;
+    var h='<div class="print-sub">Capital actualizado — fallo Manzanelli (TSJ), corte '+C.fmtDMY(a.corte)+'</div>'+
+      '<table class="print-tbl print-manz"><thead><tr><th>Concepto</th><th>Desde</th><th class="pi">Capital</th><th class="pi">Int. Seren</th><th class="pi">Base art. 55</th><th class="pi">Int. art. 55</th><th class="pi">Total</th></tr></thead><tbody>';
+    a.filas.forEach(function(x){
+      h+='<tr><td>'+mzEsc(x.desc||'Concepto')+'</td><td>'+C.fmtDMY(x.desde)+'</td><td class="pi">'+fmt(x.cap)+'</td><td class="pi">'+fmt(x.serenInt)+'</td><td class="pi">'+(x.base?fmt(x.base):'—')+'</td><td class="pi">'+(x.art?fmt(x.art)+(x.regla?' ('+x.regla+')':''):'—')+'</td><td class="pi"><b>'+fmt(x.total)+'</b></td></tr>';
+    });
+    if(a.filas.length>1) h+='<tr><td colspan="2"><b>Totales</b></td><td class="pi"><b>'+fmt(a.cap)+'</b></td><td class="pi"><b>'+fmt(a.serenInt)+'</b></td><td class="pi"><b>'+fmt(a.base)+'</b></td><td class="pi"><b>'+fmt(a.art)+'</b></td><td class="pi"><b>'+fmt(a.total)+'</b></td></tr>';
+    return h+'</tbody></table><p class="print-nota">Tramo Seren (hasta 05/03/2026): tasa pasiva más 2% mensual simple hasta el 31/12/2022 y 3% desde el 01/01/2023. Tramo art. 55 Ley 27.802 (desde 06/03/2026): sobre capital más tasa pasiva, tasa pasiva del BCRA acotada entre el piso (67% del techo) y el techo (CER más 3% anual).</p>';
+  };
   var tasas=function(){
     var t=r.tasaDet; if(!t) return '';
     var cmp=function(raw,min,txtMin){
@@ -866,6 +1090,7 @@ function htmlImpresion(p){
       fila('Jus / UE',fmt(gv(p+'-jus'))+' / '+fmt(gv(p+'-ue')))+
       fila('Fecha de impresión','<span class="print-fecha"></span>')+
     '</table>'+
+    manzanelli()+
     abogado('a','Abogado actor — cómo se calcula')+
     abogado('d','Abogado demandada — cómo se calcula')+
     peritos()+
@@ -893,6 +1118,7 @@ function swTab(t){
   document.querySelectorAll('.pnl').forEach(function(d){d.classList.remove('on');});
   document.querySelector('[onclick="swTab(\''+t+'\')"]').classList.add('on');
   ge(t==='v'?'pv':'pn').classList.add('on');
+  mzMover(t);
   guardarCaso();
 }
 function setSc(p,sc){
@@ -1038,6 +1264,187 @@ async function autoJusUE(){
   }
 }
 
+/* ===== Capital actualizado con Manzanelli (motor del Actualizador Manzanelli) =====
+   Un solo panel que se mueve a la pestaña activa; "Usar" carga el total en el capital de esa pestaña.
+   Las fechas que no están en la serie cargada se consultan al BCRA con /api/bcra. */
+var MZ={E:ManzCalc.makeEngine(MANZ_F,MANZ_B),rows:[],seq:0,results:[],tot:null,KEY:'calc-manzanelli-v1',aplicado:{v:null,n:null},estado:{},pend:{}};
+function mzPanel(){ return ge('pn').classList.contains('on')?'n':'v'; }
+function mzMover(p){ var s=ge('manz-slot-'+p), m=ge('manz'); if(s&&m&&m.parentNode!==s) s.appendChild(m); }
+function mzHoy(){ var d=new Date(); return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()); }
+function mzFila(desc,cap,desde){ return {id:++MZ.seq,desc:desc||'',cap:cap||'',desde:desde||''}; }
+function mzEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function mzGuardar(){ try{ localStorage.setItem(MZ.KEY,JSON.stringify({rows:MZ.rows,corte:ge('manz-corte').value})); }catch(e){} }
+function mzConstruir(){
+  var tb=ge('manz-filas'); tb.innerHTML='';
+  MZ.rows.forEach(function(r){
+    var tr=document.createElement('tr'); tr.dataset.id=r.id;
+    tr.innerHTML='<td><input type="text" data-f="desc" placeholder="Concepto" aria-label="Concepto" autocomplete="off"></td>'+
+      '<td><input type="text" data-f="cap" inputmode="decimal" placeholder="0,00" aria-label="Capital" autocomplete="off" style="text-align:right"></td>'+
+      '<td><input type="text" data-f="desde" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Desde" autocomplete="off"></td>'+
+      '<td class="r" data-o="seren"></td><td class="r" data-o="base"></td><td class="r" data-o="art"></td><td class="r" data-o="total"></td>'+
+      '<td><button type="button" class="delbtn" style="margin:0" data-del="'+r.id+'" aria-label="Quitar concepto">✕</button></td>';
+    tb.appendChild(tr);
+    ['desc','cap','desde'].forEach(function(f){ tr.querySelector('[data-f="'+f+'"]').value=r[f]; });
+  });
+}
+function mzFechasFaltantes(corteMs){
+  var C=ManzCalc, faltan={};
+  var ver=function(ms){ var k=C.iso(ms); if(!MANZ_B[k]&&!MZ.estado[k]&&!MZ.pend[k]) faltan[k]=ms; };
+  if(corteMs>=C.ART55_START) ver(corteMs);
+  MZ.rows.forEach(function(r){ var d=C.parseDMY(r.desde); if(d!=null&&d>C.SEREN_END&&d<=corteMs) ver(d-C.DAY); });
+  return Object.keys(faltan).map(function(k){return faltan[k];});
+}
+function mzConsultarBCRA(lista){
+  var C=ManzCalc, claves=lista.map(function(ms){return C.fmtDMY(ms).replace(/\//g,'');});
+  lista.forEach(function(ms){ MZ.pend[C.iso(ms)]=1; });
+  fetchConTimeout('/api/bcra?fechas='+claves.join(','),10000)
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(data){
+      lista.forEach(function(ms,i){
+        var d=data&&data[claves[i]], k=C.iso(ms);
+        if(d&&d.pf>0&&d.cer>0){ MZ.E.setExtra(ms,d.pf,d.cer); MZ.estado[k]='ok'; }
+        else MZ.estado[k]=(d&&d.error)?'err':'na';
+      });
+    })
+    .catch(function(){ lista.forEach(function(ms){ MZ.estado[C.iso(ms)]='err'; }); })
+    .then(function(){ lista.forEach(function(ms){ delete MZ.pend[C.iso(ms)]; }); mzRecalcular(); });
+}
+function mzStat(k,v,tot){ return '<div class="manz-stat'+(tot?' tot':'')+'"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'; }
+function mzRecalcular(){
+  var C=ManzCalc, corteMs=C.parseDMY(ge('manz-corte').value), aviso=ge('manz-aviso');
+  var tot={cap:0,serenInt:0,base:0,art:0,total:0}, ok=0, corteErr=null;
+  aviso.hidden=true; aviso.textContent=''; MZ.results=[];
+  if(corteMs==null) corteErr='La fecha de corte no es válida. Escribila como dd/mm/aaaa.';
+  else if(corteMs<Date.UTC(2016,0,2)) corteErr='La fecha de corte es anterior a los datos cargados.';
+  else if(corteMs>mzHoy()) corteErr='La fecha de corte no puede ser posterior a hoy.';
+  if(!corteErr){
+    var faltan=mzFechasFaltantes(corteMs);
+    if(faltan.length) mzConsultarBCRA(faltan);
+    var kc=C.iso(corteMs);
+    if(MZ.estado[kc]==='err') corteErr='No pude consultar al BCRA el '+C.fmtDMY(corteMs)+' (sin conexión o servicio caído). La serie cargada llega al '+C.fmtDMY(MZ.E.lastData)+': elegí esa fecha o una anterior.';
+    else if(MZ.estado[kc]==='na') corteErr='El BCRA todavía no publicó la tasa pasiva del '+C.fmtDMY(corteMs)+'. Elegí una fecha anterior.';
+  }
+  var consultando=Object.keys(MZ.pend).length>0;
+  if(corteErr){ aviso.textContent=corteErr; aviso.hidden=false; }
+  else if(consultando){ aviso.textContent='Consultando al BCRA los valores que faltan…'; aviso.hidden=false; }
+  MZ.rows.forEach(function(r){
+    var tr=ge('manz-filas').querySelector('tr[data-id="'+r.id+'"]'); if(!tr) return;
+    var out=function(k,h){ tr.querySelector('[data-o="'+k+'"]').innerHTML=h; };
+    ['seren','base','art','total'].forEach(function(k){ out(k,''); });
+    if(!r.cap&&!r.desde) return;
+    var cap=C.parseMoney(r.cap), desde=C.parseDMY(r.desde), msg=null;
+    if(!(cap>0)) msg='Falta el capital.';
+    else if(desde==null) msg='La fecha de inicio debe ser dd/mm/aaaa.';
+    else if(corteErr) msg='Revisá la fecha de corte.';
+    else if(consultando) msg='Consultando…';
+    if(msg){ out('seren','<div class="manz-err">'+msg+'</div>'); return; }
+    try{
+      var res=MZ.E.compute(cap,desde,corteMs);
+      out('seren',fmt(res.serenInt));
+      out('base',res.base?fmt(res.base):'—');
+      out('art',res.art?fmt(res.art)+(res.regla?'<br><span class="manz-tag">'+res.regla+'</span>':''):'—');
+      out('total','<b>'+fmt(res.total)+'</b>');
+      tot.cap+=res.cap; tot.serenInt+=res.serenInt; tot.base+=res.base; tot.art+=res.art; tot.total+=res.total; ok++;
+      MZ.results.push({desc:r.desc,cap:cap,desde:desde,res:res});
+    }catch(e){ out('seren','<div class="manz-err">'+e.message+'</div>'); }
+  });
+  var t=C.r2;
+  MZ.tot=ok?{cap:t(tot.cap),serenInt:t(tot.serenInt),base:t(tot.base),art:t(tot.art),total:t(tot.total),n:ok,corte:corteMs}:null;
+  ge('manz-res').innerHTML=
+    mzStat('Capital',fmt(t(tot.cap)))+
+    mzStat('Intereses Seren (hasta 05/03/2026)',fmt(t(tot.serenInt)))+
+    mzStat('Base del art. 55',fmt(t(tot.base)))+
+    mzStat('Intereses art. 55 (desde 06/03/2026)',fmt(t(tot.art)))+
+    mzStat('Total actualizado Manzanelli',fmt(t(tot.total)),true);
+  ge('manz-usar').disabled=!ok;
+  mzGuardar();
+}
+function mzUsar(){
+  var T=MZ.tot; if(!T||!T.n) return;
+  var p=mzPanel();
+  ge(p+'-capact').value=T.total.toFixed(2);
+  MZ.aplicado[p]={total:T.total,cap:T.cap,serenInt:T.serenInt,base:T.base,art:T.art,corte:T.corte,
+    filas:MZ.results.map(function(x){return {desc:x.desc,cap:x.cap,desde:x.desde,serenInt:x.res.serenInt,base:x.res.base,art:x.res.art,regla:x.res.regla,total:x.res.total};})};
+  upd(p);
+  ge('manz-msg').textContent='Listo: se cargó '+fmt(T.total)+' como capital actualizado ('+(p==='n'?'CA Nuevo':'CA Viejo')+').';
+}
+var MZ_FIJOS=['01-01','04-02','05-01','07-09'];
+function mzDiaHabil(y,m,k,extra){
+  var C=ManzCalc, ny=m===12?y+1:y, nm=m===12?1:m+1, ms=Date.UTC(ny,nm-1,1), c=0;
+  for(var g=0;g<60;g++){
+    var w=new Date(ms).getUTCDay(), key=C.iso(ms);
+    if(w!==0&&w!==6&&MZ_FIJOS.indexOf(key.slice(5))<0&&!extra[key]){ c++; if(c===k) return ms; }
+    ms+=C.DAY;
+  }
+  return null;
+}
+function mzCargarMensuales(){
+  var C=ManzCalc, extra={};
+  (ge('manz-feriados').value.match(/\d{1,2}\/\d{1,2}\/\d{4}/g)||[]).forEach(function(s){ var ms=C.parseDMY(s); if(ms!=null) extra[C.iso(ms)]=1; });
+  var k=Math.max(1,parseInt(ge('manz-khabil').value,10)||4), off=Math.max(0,parseInt(ge('manz-desplaz').value,10)||0);
+  var lineas=ge('manz-pegado').value.split(/\r?\n/), nuevas=[], malas=[];
+  var nf=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  lineas.forEach(function(ln,i){
+    if(!ln.trim()) return;
+    var m=/^\s*(\d{1,2}\/\d{4}|\d{1,2}\/\d{1,2}\/\d{4})\s*[;\t ]\s*(.+)$/.exec(ln);
+    if(!m){ malas.push(i+1); return; }
+    var cap=C.parseMoney(m[2]); if(!(cap>0)){ malas.push(i+1); return; }
+    var desde, desc;
+    if(/^\d{1,2}\/\d{4}$/.test(m[1])){
+      var pp=m[1].split('/'), mo=+pp[0], y=+pp[1];
+      if(mo<1||mo>12){ malas.push(i+1); return; }
+      var v=mzDiaHabil(y,mo,k,extra); if(v==null){ malas.push(i+1); return; }
+      desde=C.fmtDMY(v+off*C.DAY); desc='Diferencia '+String(mo).padStart(2,'0')+'/'+y;
+    } else { desde=m[1]; desc='Diferencia'; }
+    nuevas.push(mzFila(desc,nf.format(cap),desde));
+  });
+  if(nuevas.length){
+    var existentes=MZ.rows.filter(function(r){return r.cap||r.desde;});
+    MZ.rows=existentes.concat(nuevas); mzConstruir(); mzRecalcular(); ge('manz-pegado').value='';
+  }
+  ge('manz-toast').textContent=nuevas.length?('Se agregaron '+nuevas.length+' conceptos.'+(malas.length?' Revisá las líneas '+malas.join(', ')+'.':'')):(malas.length?'No pude leer las líneas '+malas.join(', ')+'.':'No hay líneas para cargar.');
+}
+function mzReiniciar(){
+  MZ.rows=[mzFila('','','')]; MZ.aplicado={v:null,n:null};
+  ge('manz-corte').value=ManzCalc.fmtDMY(mzHoy());
+  ge('manz-msg').textContent='';
+  try{ localStorage.removeItem(MZ.KEY); }catch(e){}
+  mzConstruir(); mzRecalcular();
+}
+function mzIniciar(){
+  var s=null;
+  try{ s=JSON.parse(localStorage.getItem(MZ.KEY)||'null'); }catch(e){}
+  if(s&&Array.isArray(s.rows)&&s.rows.length){
+    MZ.rows=s.rows.map(function(r){return mzFila(r.desc,r.cap,r.desde);});
+    ge('manz-corte').value=s.corte||ManzCalc.fmtDMY(mzHoy());
+  } else {
+    MZ.rows=[mzFila('','','')];
+    ge('manz-corte').value=ManzCalc.fmtDMY(mzHoy());
+  }
+  ge('manz-cobertura').textContent='Tasa pasiva de Córdoba desde el 01/01/2016 y serie del BCRA cargada hasta el '+ManzCalc.fmtDMY(MZ.E.lastData)+'. Para fechas posteriores la calculadora consulta al BCRA automáticamente.';
+  ge('manz-filas').addEventListener('input',function(e){
+    var inp=e.target, tr=inp.closest('tr'); if(!tr||!inp.dataset.f) return;
+    var r=MZ.rows.filter(function(x){return String(x.id)===tr.dataset.id;})[0];
+    r[inp.dataset.f]=inp.value; mzRecalcular();
+  });
+  ge('manz-filas').addEventListener('click',function(e){
+    var id=e.target.getAttribute&&e.target.getAttribute('data-del'); if(!id) return;
+    MZ.rows=MZ.rows.filter(function(x){return String(x.id)!==id;});
+    if(!MZ.rows.length) MZ.rows.push(mzFila('','',''));
+    mzConstruir(); mzRecalcular();
+  });
+  ge('manz-agregar').addEventListener('click',function(){ MZ.rows.push(mzFila('','','')); mzConstruir(); mzRecalcular(); });
+  ge('manz-limpiar').addEventListener('click',function(){ MZ.rows=[mzFila('','','')]; mzConstruir(); mzRecalcular(); });
+  ge('manz-corte').addEventListener('input',function(){
+    Object.keys(MZ.estado).forEach(function(k){ if(MZ.estado[k]==='err') delete MZ.estado[k]; });
+    mzRecalcular();
+  });
+  ge('manz-hoy').addEventListener('click',function(){ ge('manz-corte').value=ManzCalc.fmtDMY(mzHoy()); mzRecalcular(); });
+  ge('manz-usar').addEventListener('click',mzUsar);
+  ge('manz-cargar').addEventListener('click',mzCargarMensuales);
+  mzConstruir(); mzRecalcular();
+}
+
 /* Guardado automático del caso en este navegador (el jus y la UE no se guardan: se consultan al abrir) */
 var CASO_KEY='calc-honorarios-caso-v1';
 var SLIDERS_DEF={a:{bsl:20,csl:22.5},d:{bsl:30,csl:22.5}};
@@ -1050,7 +1457,8 @@ function guardarCaso(){
         sc:scenario[p], etapas:etapas[p], peritos:peritos[p], pcnt:pcnt[p],
         c104:ge(p+'-a-104').checked,
         bsl:{a:ge(p+'-a-bsl').value, d:ge(p+'-d-bsl').value},
-        csl:{a:ge(p+'-a-csl').value, d:ge(p+'-d-csl').value}
+        csl:{a:ge(p+'-a-csl').value, d:ge(p+'-d-csl').value},
+        manz:MZ.aplicado[p]
       };
     });
     localStorage.setItem(CASO_KEY,JSON.stringify(s));
@@ -1076,6 +1484,7 @@ function restaurarCaso(){
         pcnt[p]=Math.max(d.pcnt||1,peritos[p].reduce(function(m,x){return Math.max(m,x.id);},0)+1);
       }
       var c=ge(p+'-a-104'); c.checked=!!d.c104; c.closest('label').classList.toggle('on',c.checked);
+      MZ.aplicado[p]=(d.manz&&Array.isArray(d.manz.filas))?d.manz:null;
       ['a','d'].forEach(function(side){
         if(d.bsl&&d.bsl[side]!=null) ge(p+'-'+side+'-bsl').value=d.bsl[side];
         if(d.csl&&d.csl[side]!=null) ge(p+'-'+side+'-csl').value=d.csl[side];
@@ -1099,9 +1508,11 @@ function nuevoCaso(){
     setEscenarioUI(p,'parcial');
   });
   try{ localStorage.removeItem(CASO_KEY); }catch(e){}
+  mzReiniciar();
   upd('v'); upd('n');
 }
 
+mzIniciar();
 restaurarCaso();
 upd('v'); upd('n');
 autoJusUE();
