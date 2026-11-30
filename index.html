@@ -272,6 +272,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
           <div class="manz-res" id="manz-res"></div>
           <div class="manz-actions">
             <button type="button" class="sb on" id="manz-usar">Usar este total como capital actualizado</button>
+            <button type="button" class="sb" id="manz-usar-dem">Usar este total como demanda actualizada</button>
             <span class="manz-msg" id="manz-msg"></span>
           </div>
           <p class="manz-nota" id="manz-cobertura"></p>
@@ -1106,11 +1107,11 @@ function htmlImpresion(p){
     });
     return tabla('Peritos',filas);
   };
-  var manzanelli=function(){
-    var a=MZ.aplicado[p];
-    if(!a||Math.abs(a.total-gv(p+'-capact'))>0.01) return '';
+  var manzanelli=function(destino){
+    var esDem=(destino==='dem'), a=esDem?MZ.aplicadoDem[p]:MZ.aplicado[p];
+    if(!a||Math.abs(a.total-gv(p+(esDem?'-dem':'-capact')))>0.01) return '';
     var C=ManzCalc;
-    var h='<div class="print-sub">Capital actualizado — fallo Manzanelli (TSJ), corte '+C.fmtDMY(a.corte)+'</div>'+
+    var h='<div class="print-sub">'+(esDem?'Demanda':'Capital')+' actualizad'+(esDem?'a':'o')+' — fallo Manzanelli (TSJ), corte '+C.fmtDMY(a.corte)+'</div>'+
       '<table class="print-tbl print-manz"><thead><tr><th>Concepto</th><th>Desde</th><th class="pi">Capital</th><th class="pi">Int. Seren</th><th class="pi">Base art. 55</th><th class="pi">Int. art. 55</th><th class="pi">Total</th></tr></thead><tbody>';
     a.filas.forEach(function(x){
       h+='<tr><td>'+mzEsc(x.desc||'Concepto')+'</td><td>'+C.fmtDMY(x.desde)+'</td><td class="pi">'+fmt(x.cap)+'</td><td class="pi">'+fmt(x.serenInt)+'</td><td class="pi">'+(x.base?fmt(x.base):'—')+'</td><td class="pi">'+(x.art?fmt(x.art)+(x.regla?' ('+x.regla+')':''):'—')+'</td><td class="pi"><b>'+fmt(x.total)+'</b></td></tr>';
@@ -1150,7 +1151,8 @@ function htmlImpresion(p){
       fila('Jus / UE',fmt(gv(p+'-jus'))+' / '+fmt(gv(p+'-ue')))+
       fila('Fecha de impresión','<span class="print-fecha"></span>')+
     '</table>'+
-    manzanelli()+
+    manzanelli('capact')+
+    manzanelli('dem')+
     seren()+
     abogado('a','Abogado actor — cómo se calcula')+
     abogado('d','Abogado demandada — cómo se calcula')+
@@ -1329,7 +1331,7 @@ async function autoJusUE(){
 /* ===== Capital actualizado con Manzanelli (motor del Actualizador Manzanelli) =====
    Un solo panel que se mueve a la pestaña activa; "Usar" carga el total en el capital de esa pestaña.
    Las fechas que no están en la serie cargada se consultan al BCRA con /api/bcra. */
-var MZ={E:ManzCalc.makeEngine(MANZ_F,MANZ_B),rows:[],seq:0,results:[],tot:null,KEY:'calc-manzanelli-v1',aplicado:{v:null,n:null},estado:{},pend:{}};
+var MZ={E:ManzCalc.makeEngine(MANZ_F,MANZ_B),rows:[],seq:0,results:[],tot:null,KEY:'calc-manzanelli-v1',aplicado:{v:null,n:null},aplicadoDem:{v:null,n:null},estado:{},pend:{}};
 function mzPanel(){ return ge('pn').classList.contains('on')?'n':'v'; }
 function mzMover(p){ var s=ge('manz-slot-'+p), m=ge('manz'); if(s&&m&&m.parentNode!==s) s.appendChild(m); }
 function mzHoy(){ var d=new Date(); return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()); }
@@ -1419,17 +1421,18 @@ function mzRecalcular(){
     mzStat('Intereses art. 55 (desde 06/03/2026)',fmt(t(tot.art)))+
     mzStat('Total de intereses (Seren + art. 55)',fmt(t(t(tot.total)-t(tot.cap))))+
     mzStat('Total actualizado Manzanelli',fmt(t(tot.total)),true);
-  ge('manz-usar').disabled=!ok;
+  ge('manz-usar').disabled=!ok; ge('manz-usar-dem').disabled=!ok;
   mzGuardar();
 }
-function mzUsar(){
+function mzUsar(destino){
   var T=MZ.tot; if(!T||!T.n) return;
-  var p=mzPanel();
-  ge(p+'-capact').value=T.total.toFixed(2);
-  MZ.aplicado[p]={total:T.total,cap:T.cap,serenInt:T.serenInt,base:T.base,art:T.art,corte:T.corte,
+  var p=mzPanel(), esDem=(destino==='dem');
+  ge(p+(esDem?'-dem':'-capact')).value=T.total.toFixed(2);
+  var detalle={total:T.total,cap:T.cap,serenInt:T.serenInt,base:T.base,art:T.art,corte:T.corte,
     filas:MZ.results.map(function(x){return {desc:x.desc,cap:x.cap,desde:x.desde,serenInt:x.res.serenInt,base:x.res.base,art:x.res.art,regla:x.res.regla,total:x.res.total};})};
+  if(esDem) MZ.aplicadoDem[p]=detalle; else MZ.aplicado[p]=detalle;
   upd(p);
-  ge('manz-msg').textContent='Listo: se cargó '+fmt(T.total)+' como capital actualizado ('+(p==='n'?'CA Nuevo':'CA Viejo')+').';
+  ge('manz-msg').textContent='Listo: se cargó '+fmt(T.total)+' como '+(esDem?'demanda':'capital')+' actualizado'+(esDem?'a':'')+' ('+(p==='n'?'CA Nuevo':'CA Viejo')+').';
 }
 var MZ_FIJOS=['01-01','04-02','05-01','07-09'];
 function mzDiaHabil(y,m,k,extra){
@@ -1468,7 +1471,7 @@ function mzCargarMensuales(){
   ge('manz-toast').textContent=nuevas.length?('Se agregaron '+nuevas.length+' conceptos.'+(malas.length?' Revisá las líneas '+malas.join(', ')+'.':'')):(malas.length?'No pude leer las líneas '+malas.join(', ')+'.':'No hay líneas para cargar.');
 }
 function mzReiniciar(){
-  MZ.rows=[mzFila('','','')]; MZ.aplicado={v:null,n:null};
+  MZ.rows=[mzFila('','','')]; MZ.aplicado={v:null,n:null}; MZ.aplicadoDem={v:null,n:null};
   ge('manz-corte').value=ManzCalc.fmtDMY(mzHoy());
   ge('manz-msg').textContent='';
   try{ localStorage.removeItem(MZ.KEY); }catch(e){}
@@ -1503,7 +1506,8 @@ function mzIniciar(){
     mzRecalcular();
   });
   ge('manz-hoy').addEventListener('click',function(){ ge('manz-corte').value=ManzCalc.fmtDMY(mzHoy()); mzRecalcular(); });
-  ge('manz-usar').addEventListener('click',mzUsar);
+  ge('manz-usar').addEventListener('click',function(){ mzUsar('capact'); });
+  ge('manz-usar-dem').addEventListener('click',function(){ mzUsar('dem'); });
   ge('manz-cargar').addEventListener('click',mzCargarMensuales);
   mzConstruir(); mzRecalcular();
 }
@@ -1697,6 +1701,7 @@ function guardarCaso(){
         bsl:{a:ge(p+'-a-bsl').value, d:ge(p+'-d-bsl').value},
         csl:{a:ge(p+'-a-csl').value, d:ge(p+'-d-csl').value},
         manz:MZ.aplicado[p],
+        manzDem:MZ.aplicadoDem[p],
         seren:SR.aplicado[p]
       };
     });
@@ -1724,6 +1729,7 @@ function restaurarCaso(){
       }
       var c=ge(p+'-a-104'); c.checked=!!d.c104; c.closest('label').classList.toggle('on',c.checked);
       MZ.aplicado[p]=(d.manz&&Array.isArray(d.manz.filas))?d.manz:null;
+      MZ.aplicadoDem[p]=(d.manzDem&&Array.isArray(d.manzDem.filas))?d.manzDem:null;
       SR.aplicado[p]=(d.seren&&Array.isArray(d.seren.filas))?d.seren:null;
       ['a','d'].forEach(function(side){
         if(d.bsl&&d.bsl[side]!=null) ge(p+'-'+side+'-bsl').value=d.bsl[side];
