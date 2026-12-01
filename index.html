@@ -456,6 +456,10 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
             <div class="egrid" id="v-d-eg"></div>
             <div class="esum"><span class="esum-l">Factor</span><span class="esum-v full" id="v-d-ef">100%</span></div>
           </div>
+          <div class="msec">
+            <div class="mlbl">4. Adicionales</div>
+            <label class="ei" for="v-d-104"><input type="checkbox" id="v-d-104" onchange="this.closest('label').classList.toggle('on',this.checked);upd('v')"><span class="el">Se solicitó — Art. 104 inc. 5</span><span class="ep">+3 jus</span></label>
+          </div>
           <div class="msec" style="border-bottom:none;margin-bottom:0;padding-bottom:0">
             <div class="mlbl">Resultado</div>
             <div id="v-d-res"></div>
@@ -565,6 +569,10 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
             </div>
           </div>
           <div class="msec"><div class="mlbl">3. Etapas cumplidas (art. 97)</div><div class="mhint">Si falta alguna etapa, el honorario se reduce proporcionalmente.</div><div class="egrid" id="n-d-eg"></div><div class="esum"><span class="esum-l">Factor</span><span class="esum-v full" id="n-d-ef">100%</span></div></div>
+          <div class="msec">
+            <div class="mlbl">4. Adicionales</div>
+            <label class="ei" for="n-d-104"><input type="checkbox" id="n-d-104" onchange="this.closest('label').classList.toggle('on',this.checked);upd('n')"><span class="el">Se solicitó — Art. 104 inc. 5</span><span class="ep">+3 jus</span></label>
+          </div>
           <div class="msec" style="border-bottom:none;margin-bottom:0;padding-bottom:0"><div class="mlbl">Resultado</div><div id="n-d-res"></div></div>
         </div>
       </div>
@@ -1868,6 +1876,7 @@ function guardarCaso(){
         capact:ge(p+'-capact').value, dem:ge(p+'-dem').value,
         sc:scenario[p], etapas:etapas[p], peritos:peritos[p], pcnt:pcnt[p],
         c104:ge(p+'-a-104').checked,
+        c104d:ge(p+'-d-104').checked,
         bsl:{a:ge(p+'-a-bsl').value, d:ge(p+'-d-bsl').value},
         csl:{a:ge(p+'-a-csl').value, d:ge(p+'-d-csl').value},
         manz:MZ.aplicado[p],
@@ -1900,6 +1909,7 @@ function restaurarCaso(){
         pcnt[p]=Math.max(d.pcnt||1,peritos[p].reduce(function(m,x){return Math.max(m,x.id);},0)+1);
       }
       var c=ge(p+'-a-104'); c.checked=!!d.c104; c.closest('label').classList.toggle('on',c.checked);
+      var cd=ge(p+'-d-104'); cd.checked=!!d.c104d; cd.closest('label').classList.toggle('on',cd.checked);
       MZ.aplicado[p]=(d.manz&&Array.isArray(d.manz.filas))?d.manz:null;
       MZ.aplicadoDem[p]=(d.manzDem&&Array.isArray(d.manzDem.filas))?d.manzDem:null;
       SR.aplicado[p]=(d.seren&&Array.isArray(d.seren.filas))?d.seren:null;
@@ -1920,7 +1930,7 @@ function nuevoCaso(){
     ge(p+'-dem').value='0';
     etapas[p]={a:{e1:1,e2:1,e3:1,e4:1},d:{e1:1,e2:1,e3:1,e4:1}};
     peritos[p]=[]; pcnt[p]=1;
-    var c=ge(p+'-a-104'); c.checked=false; c.closest('label').classList.remove('on');
+    ['a','d'].forEach(function(side){ var c=ge(p+'-'+side+'-104'); c.checked=false; c.closest('label').classList.remove('on'); });
     ['a','d'].forEach(function(side){
       ge(p+'-'+side+'-bsl').value=SLIDERS_DEF[side].bsl;
       ge(p+'-'+side+'-csl').value=SLIDERS_DEF[side].csl;
