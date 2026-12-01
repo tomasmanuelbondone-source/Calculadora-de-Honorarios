@@ -761,12 +761,14 @@ var PROCESOS={
     info:'Etapas: demanda y contestación 30% · ofrecimiento de prueba 15% · producción de prueba 15% · vista de causa 40% (art. 97 inc. 1) · Mínimo por la tramitación total: 20 jus (art. 36)'
   },
   abreviado:{
-    label:'Juicio abreviado (PDA)', pisoJus:15, normaEtapas:'art. 97 inc. 2 y art. 45',
+    label:'Juicio abreviado (PDA)', pisoJus:15, normaEtapas:'art. 97 inc. 2 y art. 45 inc. 3',
     etapas:[
-      {id:'e1',label:'Demanda, contestación y ofrecimiento de prueba',pct:0.70},
-      {id:'e2',label:'Diligenciamiento de prueba y trámite hasta la sentencia',pct:0.30}
+      {id:'e1',label:'Demanda, contestación y ofrecimiento de prueba',pct:0.40},
+      {id:'e2',label:'Audiencia preliminar',pct:0.10},
+      {id:'e3',label:'Diligenciamiento de prueba (entre la audiencia preliminar y la complementaria)',pct:0.10},
+      {id:'e4',label:'Audiencia complementaria',pct:0.40}
     ],
-    info:'Etapas: demanda, contestación y ofrecimiento de prueba 70% · diligenciamiento de prueba y trámite hasta la sentencia 30% (art. 97 inc. 2 y art. 45) · Mínimo por la tramitación total: 15 jus (art. 36)'
+    info:'Etapas: demanda, contestación y ofrecimiento de prueba 40% · audiencia preliminar 10% · diligenciamiento de prueba 10% · audiencia complementaria 40% (art. 97 inc. 2 y art. 45 inc. 3) · Mínimo por la tramitación total: 15 jus (art. 36)'
   }
 };
 var proceso={v:'ordinario',n:'ordinario'};
