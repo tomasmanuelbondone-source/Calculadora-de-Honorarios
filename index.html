@@ -237,7 +237,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="v-capact-lrt"></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ): solo la tasa, abajo en 🧮 «Actualizar con la tasa Romero», o la liquidación completa — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="v-capact-lrt"></span></div>
       <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="v-dem-lrt"></span></div>
     </div>
     <div id="manz-slot-v">
@@ -334,6 +334,44 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
               <li><b>Total</b>: capital más tasa pasiva más adicional.</li>
             </ol>
             <p class="manz-nota">Herramienta de apoyo, no un cálculo oficial: cotejá con la calculadora original antes de usar un importe en una resolución.</p>
+          </details>
+        </div>
+      </details>
+    </div>
+    <div id="rom-slot-v">
+      <details id="rom" class="manz">
+        <summary>🧮 Actualizar con la tasa Romero (art. 12 inc. 2 LRT)</summary>
+        <div class="manz-body">
+          <div class="manz-row">
+            <div class="fld" style="max-width:210px"><label>Actualizar hasta (fecha de corte)</label><input type="text" id="rom-corte" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
+            <button type="button" class="sb" id="rom-hoy">Usar hoy</button>
+          </div>
+          <div class="manz-aviso" id="rom-aviso" hidden></div>
+          <div class="manz-tablewrap">
+            <table class="manz-tbl">
+              <thead><tr><th style="min-width:150px">Concepto</th><th class="r" style="min-width:120px">Capital</th><th style="min-width:105px">Desde</th><th class="r">Tasa Romero</th><th class="r">Intereses</th><th class="r">Total</th><th></th></tr></thead>
+              <tbody id="rom-filas"></tbody>
+            </table>
+          </div>
+          <div class="manz-actions">
+            <button type="button" class="sb" id="rom-agregar">+ Agregar concepto</button>
+            <button type="button" class="sb" id="rom-limpiar">Vaciar listado</button>
+          </div>
+          <div class="manz-res" id="rom-res"></div>
+          <div class="manz-actions">
+            <button type="button" class="sb on" id="rom-usar">Usar este total como capital actualizado</button>
+            <button type="button" class="sb" id="rom-usar-dem">Usar este total como demanda actualizada</button>
+            <span class="manz-msg" id="rom-msg"></span>
+          </div>
+          <p class="manz-nota" id="rom-datos"></p>
+          <details class="manz-sub">
+            <summary>Cómo se calcula</summary>
+            <ol class="manz-nota">
+              <li><b>Tasa Romero</b> (TSJ, «Romero, Liliana Noemí c/ Asociart S.A. ART», Sent. N° 73 del 30/05/2024): interés simple, sumatoria lineal de las variaciones mensuales del RIPTE No Decreciente entre la fecha desde y la de corte (se cuentan las dos), sin dividir índices ni capitalizar.</li>
+              <li>Cada mes aporta su variación con 3 meses de rezago (la del índice de m−3 sobre el de m−4), proporcional a los días del mes que caen en el período: redondeo a 4 decimales por mes, como la planilla del TSJ (V.12 – 19/11/2026).</li>
+              <li><b>Total</b>: capital × (1 + tasa), redondeado al centavo.</li>
+            </ol>
+            <p class="manz-nota">Para la liquidación completa de la LRT (VIB, coeficiente etario, piso mínimo, CAPU y 20 %), usá la <a href="lrt.html">calculadora LRT (Romero)</a>.</p>
           </details>
         </div>
       </details>
@@ -465,11 +503,12 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ) — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="n-capact-lrt"></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ): solo la tasa, abajo en 🧮 «Actualizar con la tasa Romero», o la liquidación completa — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="n-capact-lrt"></span></div>
       <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="n-dem-lrt"></span></div>
     </div>
     <div id="manz-slot-n"></div>
     <div id="seren-slot-n"></div>
+    <div id="rom-slot-n"></div>
     <div class="g2">
       <div class="fld">
         <label>Valor del jus ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
@@ -1133,6 +1172,18 @@ function htmlImpresion(p){
     if(a.filas.length>1) h+='<tr><td colspan="2"><b>Totales</b></td><td class="pi"><b>'+fmt(a.cap)+'</b></td><td class="pi"><b>'+fmt(a.pas)+'</b></td><td class="pi"><b>'+fmt(a.add1)+'</b></td><td class="pi"><b>'+fmt(a.add2)+'</b></td><td class="pi"><b>'+fmt(a.total)+'</b></td></tr>';
     return h+'</tbody></table><p class="print-nota"><b>Capital '+fmt(a.cap)+' · Total de intereses '+fmt(C.r2(a.total-a.cap))+' · Total actualizado '+fmt(a.total)+'</b></p><p class="print-nota">Tasa pasiva (índice de la calculadora del Poder Judicial de Córdoba) más 2% mensual simple hasta el 31/12/2022 y 3% mensual simple desde el 01/01/2023, mes de 30,416667 días.</p>';
   };
+  var romero=function(destino){
+    var esDem=(destino==='dem'), a=esDem?ROM.aplicadoDem[p]:ROM.aplicado[p];
+    if(!a||Math.abs(a.total-gv(p+(esDem?'-dem':'-capact')))>0.01) return '';
+    var C=ManzCalc;
+    var h='<div class="print-sub">'+(esDem?'Demanda':'Capital')+' actualizad'+(esDem?'a':'o')+' — tasa Romero (art. 12 inc. 2 LRT), corte '+C.fmtDMY(a.corte)+'</div>'+
+      '<table class="print-tbl print-manz"><thead><tr><th>Concepto</th><th>Desde</th><th class="pi">Capital</th><th class="pi">Tasa Romero</th><th class="pi">Intereses</th><th class="pi">Total</th></tr></thead><tbody>';
+    a.filas.forEach(function(x){
+      h+='<tr><td>'+mzEsc(x.desc||'Concepto')+'</td><td>'+C.fmtDMY(x.desde)+'</td><td class="pi">'+fmt(x.cap)+'</td><td class="pi">'+romPct(x.tasa)+'</td><td class="pi">'+fmt(x.int)+'</td><td class="pi"><b>'+fmt(x.total)+'</b></td></tr>';
+    });
+    if(a.filas.length>1) h+='<tr><td colspan="2"><b>Totales</b></td><td class="pi"><b>'+fmt(a.cap)+'</b></td><td class="pi"></td><td class="pi"><b>'+fmt(a.int)+'</b></td><td class="pi"><b>'+fmt(a.total)+'</b></td></tr>';
+    return h+'</tbody></table><p class="print-nota"><b>Capital '+fmt(a.cap)+' · Total de intereses '+fmt(a.int)+' · Total actualizado '+fmt(a.total)+'</b></p><p class="print-nota">Interés del art. 12 inc. 2 LRT conforme TSJ «Romero, Liliana Noemí c/ Asociart S.A. ART» (Sent. N° 73 del 30/05/2024): sumatoria lineal de las variaciones mensuales del RIPTE No Decreciente entre la fecha desde y la de corte, con 3 meses de rezago, sin capitalizar. Total = capital × (1 + tasa).</p>';
+  };
   var tasas=function(){
     var t=r.tasaDet; if(!t) return '';
     var cmp=function(raw,min,txtMin){
@@ -1156,6 +1207,8 @@ function htmlImpresion(p){
     manzanelli('capact')+
     manzanelli('dem')+
     seren()+
+    romero('capact')+
+    romero('dem')+
     abogado('a','Abogado actor — cómo se calcula')+
     abogado('d','Abogado demandada — cómo se calcula')+
     peritos()+
@@ -1185,6 +1238,7 @@ function swTab(t){
   ge(t==='v'?'pv':'pn').classList.add('on');
   mzMover(t);
   srMover(t);
+  romMover(t);
   guardarCaso();
 }
 function setSc(p,sc){
@@ -1689,6 +1743,158 @@ function srIniciar(){
   srConstruir(); srRecalcular();
 }
 
+/* Actualizar con la tasa Romero (art. 12 inc. 2 LRT): mismo cálculo que la columna de tasa de la
+   Planilla LRT del TSJ (V.12 – 19/11/2026), también usado en lrt.html. El RIPTE incluido se completa
+   con los meses nuevos que publica argentina.gob.ar (vía /api/ripte). */
+var ROM_RIPTE={"2016-01":1808.6,"2016-02":1888.34,"2016-03":1940.55,"2016-04":2022.16,"2016-05":2062.33,"2016-06":2089.18,"2016-07":2170.43,"2016-08":2196.53,"2016-09":2247.93,"2016-10":2293.97,"2016-11":2334.36,"2016-12":2364.94,"2017-01":2405.87,"2017-02":2455.57,"2017-03":2547.29,"2017-04":2589.02,"2017-05":2632.39,"2017-06":2682.68,"2017-07":2799.18,"2017-08":2823.33,"2017-09":2873.15,"2017-10":2953.98,"2017-11":2992.14,"2017-12":3006.32,"2018-01":3078.15,"2018-02":3136.49,"2018-03":3208.74,"2018-04":3298.55,"2018-05":3353.5,"2018-06":3383.14,"2018-07":3461.52,"2018-08":3540.95,"2018-09":3603.23,"2018-10":3789.62,"2018-11":3855.86,"2018-12":3925.11,"2019-01":4042,"2019-02":4198.76,"2019-03":4444.6,"2019-04":4533.03,"2019-05":4676.25,"2019-06":4753.19,"2019-07":4948.27,"2019-08":5039.93,"2019-09":5199.08,"2019-10":5467.59,"2019-11":5554.15,"2019-12":5666.48,"2020-01":6066.07,"2020-02":6445.13,"2020-03":6500.72,"2020-04":6510.18,"2020-05":6521.87,"2020-06":6670.93,"2020-07":6908.52,"2020-08":6945.86,"2020-09":7076.47,"2020-10":7401.81,"2020-11":7495.03,"2020-12":7643.41,"2021-01":7784.1,"2021-02":8263.33,"2021-03":8665.19,"2021-04":9201.59,"2021-05":9311.61,"2021-06":9660.13,"2021-07":10089.96,"2021-08":10326.11,"2021-09":10762.48,"2021-10":11148.95,"2021-11":11497.72,"2021-12":11726.3,"2022-01":12271.35,"2022-02":12849.2,"2022-03":13855.82,"2022-04":14677.19,"2022-05":15270.36,"2022-06":16149.76,"2022-07":17009.6,"2022-08":17786.79,"2022-09":18908.07,"2022-10":19938.61,"2022-11":21055.73,"2022-12":22194.74,"2023-01":23041.17,"2023-02":24980.16,"2023-03":27419.24,"2023-04":30116.61,"2023-05":31984.22,"2023-06":34583.73,"2023-07":37148.07,"2023-08":39326.69,"2023-09":43045.75,"2023-10":48087.89,"2023-11":51102.4,"2023-12":55356.61,"2024-01":63468.76,"2024-02":70754.17,"2024-03":80678.57,"2024-04":93671.26,"2024-05":100527.29,"2024-06":106664.97,"2024-07":113694.76,"2024-08":118007.3,"2024-09":122891.98,"2024-10":131045.09,"2024-11":134754.34,"2024-12":137497.9,"2025-01":141124.78,"2025-02":149777.43,"2025-03":155852.91,"2025-04":160321.72,"2025-05":163299.84,"2025-06":167811.87,"2025-07":172674.89,"2025-08":174917.11,"2025-09":177378.55,"2025-10":182089.61,"2025-11":184238.99,"2025-12":186718.83,"2026-01":188181.62,"2026-02":198241.7,"2026-03":202963.2,"2026-04":210043.7,"2026-05":211428.89,"2026-06":218990.11,"2026-07":222436.26,"2026-08":226607.17,"2026-09":231147.95};
+var RomCalc=(function(){
+  var DAY=864e5;
+  function ym(ms){ var d=new Date(ms); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'); }
+  function primero(ms){ var d=new Date(ms); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1); }
+  function sumarMeses(ms,n){ var d=new Date(ms); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1); }
+  function finDeMes(ms){ var d=new Date(ms); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0); }
+  function diasDelMes(ms){ return new Date(finDeMes(ms)).getUTCDate(); }
+  function datedifD(a,b){ return a>b?null:Math.round((b-a)/DAY); }
+  function xlRound(x,nd){
+    if(!isFinite(x)) return x;
+    var a=Math.abs(x), s=a.toString(), v;
+    if(s.indexOf('e')>=0) v=Math.round(a*Math.pow(10,nd))/Math.pow(10,nd);
+    else v=Number(Math.round(Number(s+'e'+nd))+'e-'+nd);
+    return x<0?-v:v;
+  }
+  function idx(k){ var v=ROM_RIPTE[k]; return (v===undefined||v===null)?null:v; }
+  var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function mesTxt(ms){ var d=new Date(ms); return MES[d.getUTCMonth()]+'-'+d.getUTCFullYear(); }
+  /* desde y corte se cuentan los dos (como la PMI y la liquidación en la planilla) */
+  function tasa(desde,corte){
+    var total=0, faltan=[];
+    for(var m=Math.max(Date.UTC(2016,0,1),primero(desde)); m<=primero(corte); m=sumarMeses(m,1)){
+      var e=finDeMes(m), dm=diasDelMes(m);
+      var F=idx(ym(sumarMeses(m,-3))), Fp=idx(ym(sumarMeses(m,-4)));
+      var g=(F!=null&&Fp!=null)?xlRound(F/Fp-1,4):null, dias;
+      if(corte>e){ var d1=datedifD(desde-DAY,e); dias=(d1!=null)?Math.min(d1,dm):0; }
+      else { var d2=datedifD(Math.max(desde,m),corte+DAY); dias=(d2!=null)?d2:0; }
+      if(dias>0&&g==null) faltan.push(m);
+      else if(g!=null) total+=xlRound(g/dm*dias,4);
+    }
+    return {tasa:xlRound(total,4),faltan:faltan};
+  }
+  function ultimo(){ var ks=Object.keys(ROM_RIPTE).filter(function(k){return ROM_RIPTE[k]!=null;}).sort(); return ks[ks.length-1]; }
+  return {tasa:tasa,xlRound:xlRound,mesTxt:mesTxt,sumarMeses:sumarMeses,ultimo:ultimo};
+})();
+var ROM={rows:[],seq:0,results:[],tot:null,KEY:'calc-romero-v1',aplicado:{v:null,n:null},aplicadoDem:{v:null,n:null},auto:false};
+function romPct(t){ return (t*100).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; }
+function romMover(p){ var s=ge('rom-slot-'+p), m=ge('rom'); if(s&&m&&m.parentNode!==s) s.appendChild(m); }
+function romFila(desc,cap,desde){ return {id:++ROM.seq,desc:desc||'',cap:cap||'',desde:desde||''}; }
+function romGuardar(){ try{ localStorage.setItem(ROM.KEY,JSON.stringify({rows:ROM.rows,corte:ge('rom-corte').value})); }catch(e){} }
+function romConstruir(){
+  var tb=ge('rom-filas'); tb.innerHTML='';
+  ROM.rows.forEach(function(r){
+    var tr=document.createElement('tr'); tr.dataset.id=r.id;
+    tr.innerHTML='<td><input type="text" data-f="desc" placeholder="Concepto" aria-label="Concepto" autocomplete="off"></td>'+
+      '<td><input type="text" data-f="cap" inputmode="decimal" placeholder="0,00" aria-label="Capital" autocomplete="off" style="text-align:right"></td>'+
+      '<td><input type="text" data-f="desde" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Desde" autocomplete="off"></td>'+
+      '<td class="r" data-o="tasa"></td><td class="r" data-o="int"></td><td class="r" data-o="total"></td>'+
+      '<td><button type="button" class="delbtn" style="margin:0" data-del="'+r.id+'" aria-label="Quitar concepto">✕</button></td>';
+    tb.appendChild(tr);
+    ['desc','cap','desde'].forEach(function(f){ tr.querySelector('[data-f="'+f+'"]').value=r[f]; });
+  });
+}
+function romFaltaTxt(faltan){
+  var R=RomCalc, m=faltan[faltan.length-1];
+  return 'Todavía no se publicó el RIPTE de '+R.mesTxt(R.sumarMeses(m,-3))+', que hace falta para '+R.mesTxt(m)+' (la tasa va con 3 meses de rezago). El último publicado es '+R.mesTxt(Date.UTC(+R.ultimo().slice(0,4),+R.ultimo().slice(5)-1,1))+'.';
+}
+function romRecalcular(){
+  var C=ManzCalc, R=RomCalc, corteMs=C.parseDMY(ge('rom-corte').value), aviso=ge('rom-aviso');
+  var tot={cap:0,int:0,total:0}, ok=0, corteErr=null;
+  aviso.hidden=true; aviso.textContent=''; ROM.results=[];
+  if(corteMs==null) corteErr='La fecha de corte no es válida. Escribila como dd/mm/aaaa.';
+  else { var pr=R.tasa(corteMs,corteMs); if(pr.faltan.length) corteErr=romFaltaTxt(pr.faltan); }
+  if(corteErr){ aviso.textContent=corteErr; aviso.hidden=false; }
+  ROM.rows.forEach(function(r){
+    var tr=ge('rom-filas').querySelector('tr[data-id="'+r.id+'"]'); if(!tr) return;
+    var out=function(k,h){ tr.querySelector('[data-o="'+k+'"]').innerHTML=h; };
+    ['tasa','int','total'].forEach(function(k){ out(k,''); });
+    if(!r.cap&&!r.desde) return;
+    var cap=C.parseMoney(r.cap), desde=C.parseDMY(r.desde), msg=null, res=null;
+    if(!(cap>0)) msg='Falta el capital.';
+    else if(desde==null) msg='La fecha desde debe ser dd/mm/aaaa.';
+    else if(corteErr) msg='Revisá la fecha de corte.';
+    else if(desde>corteMs) msg='La fecha desde es posterior a la fecha de corte.';
+    else if(desde<Date.UTC(2016,4,1)) msg='La serie del RIPTE cargada permite calcular desde el 01/05/2016.';
+    else { res=R.tasa(desde,corteMs); if(res.faltan.length) msg=romFaltaTxt(res.faltan); }
+    if(msg){ out('tasa','<div class="manz-err">'+msg+'</div>'); return; }
+    var total=R.xlRound(cap+cap*res.tasa,2), int=C.r2(total-cap);
+    out('tasa',romPct(res.tasa)); out('int',fmt(int)); out('total','<b>'+fmt(total)+'</b>');
+    tot.cap+=cap; tot.int+=int; tot.total+=total; ok++;
+    ROM.results.push({desc:r.desc,cap:cap,desde:desde,tasa:res.tasa,int:int,total:total});
+  });
+  var t=C.r2;
+  ROM.tot=ok?{cap:t(tot.cap),int:t(tot.int),total:t(tot.total),n:ok,corte:corteMs}:null;
+  var una=(ok===1)?ROM.results[0]:null;
+  ge('rom-res').innerHTML=
+    mzStat('Capital',fmt(t(tot.cap)))+
+    (una?mzStat('Tasa Romero (sumatoria RIPTE)',romPct(una.tasa)+' · '+una.tasa.toLocaleString('es-AR',{minimumFractionDigits:4,maximumFractionDigits:4})):'')+
+    mzStat('Total de intereses',fmt(t(tot.int)))+
+    mzStat('Total actualizado Romero',fmt(t(tot.total)),true);
+  ge('rom-usar').disabled=!ok; ge('rom-usar-dem').disabled=!ok;
+  var u=R.ultimo();
+  ge('rom-datos').textContent='El RIPTE se actualiza solo con lo que publica argentina.gob.ar'+(ROM.auto?'':' (sin conexión se usa el incluido en la página)')+'. Último mes disponible: '+R.mesTxt(Date.UTC(+u.slice(0,4),+u.slice(5)-1,1))+'.';
+  romGuardar();
+}
+function romUsar(destino){
+  var T=ROM.tot; if(!T||!T.n) return;
+  var p=mzPanel(), esDem=(destino==='dem');
+  ge(p+(esDem?'-dem':'-capact')).value=T.total.toFixed(2);
+  var detalle={total:T.total,cap:T.cap,int:T.int,corte:T.corte,filas:ROM.results.slice()};
+  if(esDem) ROM.aplicadoDem[p]=detalle; else ROM.aplicado[p]=detalle;
+  upd(p);
+  ge('rom-msg').textContent='Listo: se cargó '+fmt(T.total)+' como '+(esDem?'demanda actualizada':'capital actualizado')+' ('+(p==='n'?'CA Nuevo':'CA Viejo')+').';
+}
+function romAutoRipte(){
+  fetchConTimeout('/api/ripte',12000).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    (d.serie||[]).forEach(function(x){ if(/^\d{4}-\d{2}$/.test(x.mes)&&x.indice>0&&ROM_RIPTE[x.mes]==null) ROM_RIPTE[x.mes]=x.indice; });
+    ROM.auto=true; romRecalcular();
+  }).catch(function(){});
+}
+function romReiniciar(){
+  ROM.rows=[romFila('','','')]; ROM.aplicado={v:null,n:null}; ROM.aplicadoDem={v:null,n:null};
+  ge('rom-corte').value=ManzCalc.fmtDMY(mzHoy());
+  ge('rom-msg').textContent='';
+  try{ localStorage.removeItem(ROM.KEY); }catch(e){}
+  romConstruir(); romRecalcular();
+}
+function romIniciar(){
+  var s=null;
+  try{ s=JSON.parse(localStorage.getItem(ROM.KEY)||'null'); }catch(e){}
+  if(s&&Array.isArray(s.rows)&&s.rows.length){
+    ROM.rows=s.rows.map(function(r){return romFila(r.desc,r.cap,r.desde);});
+    ge('rom-corte').value=s.corte||ManzCalc.fmtDMY(mzHoy());
+  } else {
+    ROM.rows=[romFila('','','')];
+    ge('rom-corte').value=ManzCalc.fmtDMY(mzHoy());
+  }
+  ge('rom-filas').addEventListener('input',function(e){
+    var inp=e.target, tr=inp.closest('tr'); if(!tr||!inp.dataset.f) return;
+    var r=ROM.rows.filter(function(x){return String(x.id)===tr.dataset.id;})[0];
+    r[inp.dataset.f]=inp.value; romRecalcular();
+  });
+  ge('rom-filas').addEventListener('click',function(e){
+    var id=e.target.getAttribute&&e.target.getAttribute('data-del'); if(!id) return;
+    ROM.rows=ROM.rows.filter(function(x){return String(x.id)!==id;});
+    if(!ROM.rows.length) ROM.rows.push(romFila('','',''));
+    romConstruir(); romRecalcular();
+  });
+  ge('rom-agregar').addEventListener('click',function(){ ROM.rows.push(romFila('','','')); romConstruir(); romRecalcular(); });
+  ge('rom-limpiar').addEventListener('click',function(){ ROM.rows=[romFila('','','')]; romConstruir(); romRecalcular(); });
+  ge('rom-corte').addEventListener('input',romRecalcular);
+  ge('rom-hoy').addEventListener('click',function(){ ge('rom-corte').value=ManzCalc.fmtDMY(mzHoy()); romRecalcular(); });
+  ge('rom-usar').addEventListener('click',function(){ romUsar('capact'); });
+  ge('rom-usar-dem').addEventListener('click',function(){ romUsar('dem'); });
+  romConstruir(); romRecalcular();
+  romAutoRipte();
+}
+
 /* Guardado automático del caso en este navegador (el jus y la UE no se guardan: se consultan al abrir) */
 var CASO_KEY='calc-honorarios-caso-v1';
 var SLIDERS_DEF={a:{bsl:20,csl:22.5},d:{bsl:30,csl:22.5}};
@@ -1704,7 +1910,9 @@ function guardarCaso(){
         csl:{a:ge(p+'-a-csl').value, d:ge(p+'-d-csl').value},
         manz:MZ.aplicado[p],
         manzDem:MZ.aplicadoDem[p],
-        seren:SR.aplicado[p]
+        seren:SR.aplicado[p],
+        romero:ROM.aplicado[p],
+        romeroDem:ROM.aplicadoDem[p]
       };
     });
     localStorage.setItem(CASO_KEY,JSON.stringify(s));
@@ -1733,6 +1941,8 @@ function restaurarCaso(){
       MZ.aplicado[p]=(d.manz&&Array.isArray(d.manz.filas))?d.manz:null;
       MZ.aplicadoDem[p]=(d.manzDem&&Array.isArray(d.manzDem.filas))?d.manzDem:null;
       SR.aplicado[p]=(d.seren&&Array.isArray(d.seren.filas))?d.seren:null;
+      ROM.aplicado[p]=(d.romero&&Array.isArray(d.romero.filas))?d.romero:null;
+      ROM.aplicadoDem[p]=(d.romeroDem&&Array.isArray(d.romeroDem.filas))?d.romeroDem:null;
       ['a','d'].forEach(function(side){
         if(d.bsl&&d.bsl[side]!=null) ge(p+'-'+side+'-bsl').value=d.bsl[side];
         if(d.csl&&d.csl[side]!=null) ge(p+'-'+side+'-csl').value=d.csl[side];
@@ -1758,6 +1968,7 @@ function nuevoCaso(){
   try{ localStorage.removeItem(CASO_KEY); }catch(e){}
   mzReiniciar();
   srReiniciar();
+  romReiniciar();
   upd('v'); upd('n');
 }
 
@@ -1779,6 +1990,7 @@ function lrtRecibir(){
 
 mzIniciar();
 srIniciar();
+romIniciar();
 restaurarCaso();
 upd('v'); upd('n');
 lrtRecibir();
