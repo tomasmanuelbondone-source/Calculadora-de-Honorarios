@@ -379,6 +379,15 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <input type="hidden" id="v-jus" value="53472.54"><input type="hidden" id="v-ue" value="14093405.83">
   </div>
   <div class="card">
+    <div class="ctit">Tipo de proceso</div>
+    <div class="chint">Define las etapas del art. 45 y el mínimo del art. 36: juicio ordinario (20 jus) o juicio declarativo abreviado, PDA (15 jus).</div>
+    <div class="sc-row">
+      <button class="sb on" id="v-pr-ordinario" onclick="setProc('v','ordinario')">Juicio ordinario</button>
+      <button class="sb" id="v-pr-abreviado" onclick="setProc('v','abreviado')">Juicio abreviado (PDA)</button>
+    </div>
+    <div class="info" id="v-pr-info"></div>
+  </div>
+  <div class="card">
     <div class="ctit">Escenario</div>
     <div class="chint">Elegí cómo terminó el juicio: esto define qué base regulatoria corresponde a cada abogado.</div>
     <div class="sc-row">
@@ -503,6 +512,15 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div id="seren-slot-n"></div>
     <div id="rom-slot-n"></div>
     <input type="hidden" id="n-jus" value="53472.54"><input type="hidden" id="n-ue" value="14093405.83">
+  </div>
+  <div class="card">
+    <div class="ctit">Tipo de proceso</div>
+    <div class="chint">Define las etapas del art. 45 y el mínimo del art. 36: juicio ordinario (20 jus) o juicio declarativo abreviado, PDA (15 jus).</div>
+    <div class="sc-row">
+      <button class="sb on" id="n-pr-ordinario" onclick="setProc('n','ordinario')">Juicio ordinario</button>
+      <button class="sb" id="n-pr-abreviado" onclick="setProc('n','abreviado')">Juicio abreviado (PDA)</button>
+    </div>
+    <div class="info" id="n-pr-info"></div>
   </div>
   <div class="card">
     <div class="ctit">Escenario</div>
@@ -735,6 +753,36 @@ var ETAPAS=[
   {id:'e3',label:'Producción de prueba',pct:0.15},
   {id:'e4',label:'Vista de causa',pct:0.40}
 ];
+/* Tipo de proceso: define las etapas (art. 97 inc. 1 / art. 97 inc. 2 y art. 45) y el mínimo del art. 36 */
+var PROCESOS={
+  ordinario:{
+    label:'Juicio ordinario', pisoJus:20, normaEtapas:'art. 97 inc. 1',
+    etapas:ETAPAS,
+    info:'Etapas: demanda y contestación 30% · ofrecimiento de prueba 15% · producción de prueba 15% · vista de causa 40% (art. 97 inc. 1) · Mínimo por la tramitación total: 20 jus (art. 36)'
+  },
+  abreviado:{
+    label:'Juicio abreviado (PDA)', pisoJus:15, normaEtapas:'art. 97 inc. 2 y art. 45',
+    etapas:[
+      {id:'e1',label:'Demanda, contestación y ofrecimiento de prueba',pct:0.70},
+      {id:'e2',label:'Diligenciamiento de prueba y trámite hasta la sentencia',pct:0.30}
+    ],
+    info:'Etapas: demanda, contestación y ofrecimiento de prueba 70% · diligenciamiento de prueba y trámite hasta la sentencia 30% (art. 97 inc. 2 y art. 45) · Mínimo por la tramitación total: 15 jus (art. 36)'
+  }
+};
+var proceso={v:'ordinario',n:'ordinario'};
+function getProc(p){ return PROCESOS[proceso[p]]||PROCESOS.ordinario; }
+function setProcUI(p,pr){
+  if(!PROCESOS[pr]) pr='ordinario';
+  proceso[p]=pr;
+  ['ordinario','abreviado'].forEach(function(x){ ge(p+'-pr-'+x).classList.toggle('on',x===pr); });
+  ge(p+'-pr-info').textContent=PROCESOS[pr].info;
+}
+function setProc(p,pr){
+  if(proceso[p]===pr) return;
+  setProcUI(p,pr);
+  etapas[p]={a:{e1:1,e2:1,e3:1,e4:1},d:{e1:1,e2:1,e3:1,e4:1}};
+  upd(p);
+}
 var TIPOS={
   medico:   {label:'Médico/psiq./psic.',  aporte:0.15, badge:'med', jus:12},
   contador: {label:'Contador',            aporte:0.10, badge:'cnt', jus:8},
@@ -834,7 +882,7 @@ function montoEnLetras(n){
 
 function getFactor(p,side){
   var f=0;
-  ETAPAS.forEach(function(e){if(etapas[p][side][e.id]) f+=e.pct;});
+  getProc(p).etapas.forEach(function(e){if(etapas[p][side][e.id]) f+=e.pct;});
   return f;
 }
 
@@ -886,7 +934,9 @@ function getBase(p,side){
 
 function updEtapas(p,side){
   var html='';
-  ETAPAS.forEach(function(e){
+  var titulo=ge(p+'-'+side+'-eg').parentNode.querySelector('.mlbl');
+  if(titulo) titulo.textContent='3. Etapas cumplidas ('+getProc(p).normaEtapas+')';
+  getProc(p).etapas.forEach(function(e){
     var on=!!etapas[p][side][e.id];
     var eid='cb-'+p+side+e.id;
     html+='<label class="ei'+(on?' on':'')+'" for="'+eid+'">'+
@@ -957,7 +1007,8 @@ function updRes(p,side){
   var factor=getFactor(p,side);
   ge(p+'-'+side+'-cbadge').textContent=fp1(critPct*100)+'%';
   var raw=base*critPct;
-  var piso=20*jus;
+  var proc=getProc(p);
+  var piso=proc.pisoJus*jus;
   var pisoAct=raw<piso;
   var honSinFactor=Math.max(raw,piso);
   var chk104=ge(p+'-'+side+'-104');
@@ -969,11 +1020,12 @@ function updRes(p,side){
   results[p].det[side]={
     base:base,baseUE:baseUE,ue:ue,jus:jus,tramo:tramo.label,tramoMin:tramo.min,pct:critValRaw,factor:factor,add104:add104,
     inc:(p==='n'?getBaseRange(p,side).inc:0),baseDesc:descBase(p,side,getBaseRange(p,side)),
+    pisoJus:proc.pisoJus,normaEtapas:proc.normaEtapas,
     raw:raw,piso:piso,pisoAct:pisoAct,sinFactor:honSinFactor,conFactor:honSinFactor*factor,hon:hon
   };
   var cls=side==='a'?'ac':'dm';
-  var pw=pisoAct?'<span class="bwarn">⚠ piso 20 jus</span>':'';
-  var fw=factor<1?'<span class="bwarn">Art.97 · '+Math.round(factor*100)+'%</span>':'';
+  var pw=pisoAct?'<span class="bwarn">⚠ piso '+proc.pisoJus+' jus</span>':'';
+  var fw=factor<1?'<span class="bwarn">Etapas · '+Math.round(factor*100)+'%</span>':'';
   var aw=add104?'<span class="badge-ok">+3 jus · art.104 inc.5</span>':'';
   var mid=(tramo.min+25)/2;
   if(p==='n'){
@@ -1122,8 +1174,8 @@ function htmlImpresion(p){
       ['Equivalencia en UE',fmt(d.base)+' ÷ '+fmt(d.ue)+' (UE) = '+fp1(d.baseUE)+' UE → escala art. 36: '+d.tramo+' (mínimo '+d.tramoMin+'%, máximo 25%)',''],
       ['Porcentaje aplicado',fp1(d.pct)+'% sobre la base'+((p==='n'&&d.pct<mid-1e-9)?' (inferior al punto medio de '+fp1(mid)+'%: debe fundarse, art. 36)':''),''],
       ['Honorario por porcentaje',fmt(d.base)+' × '+fp1(d.pct)+'%',fmt(d.raw)],
-      ['Piso de 20 jus','20 × '+fmt(d.jus)+' = '+fmt(d.piso)+(d.pisoAct?' → el honorario es menor: se aplica el piso':' → no se aplica (el honorario lo supera)'),fmt(d.sinFactor)],
-      ['Etapas cumplidas (art. 97)',fmt(d.sinFactor)+' × '+Math.round(d.factor*100)+'%',fmt(d.conFactor)]
+      ['Piso de '+d.pisoJus+' jus (art. 36)',d.pisoJus+' × '+fmt(d.jus)+' = '+fmt(d.piso)+(d.pisoAct?' → el honorario es menor: se aplica el piso':' → no se aplica (el honorario lo supera)'),fmt(d.sinFactor)],
+      ['Etapas cumplidas ('+d.normaEtapas+')',fmt(d.sinFactor)+' × '+Math.round(d.factor*100)+'%',fmt(d.conFactor)]
     ];
     if(d.add104) filas.push(['Adicional art. 104 inc. 5','3 jus × '+fmt(d.jus)+' = '+fmt(d.add104),'+ '+fmt(d.add104)]);
     filas.push(['<b>Honorario final</b>','= '+fj(d.hon/d.jus),'<b>'+fmt(d.hon)+'</b>']);
@@ -1189,6 +1241,7 @@ function htmlImpresion(p){
   return '<div class="print-title">Calculadora de costas y honorarios · Proceso laboral · Córdoba</div>'+
     '<table class="print-tbl">'+
       fila('Ley aplicada',ley)+
+      fila('Tipo de proceso',getProc(p).label)+
       fila('Escenario',ESC_NOMBRE[scenario[p]]||scenario[p])+
       fila('Capital actualizado',fmt(gv(p+'-capact')))+
       fila('Demanda actualizada',fmt(gv(p+'-dem')))+
@@ -1874,7 +1927,7 @@ function guardarCaso(){
     ['v','n'].forEach(function(p){
       s[p]={
         capact:ge(p+'-capact').value, dem:ge(p+'-dem').value,
-        sc:scenario[p], etapas:etapas[p], peritos:peritos[p], pcnt:pcnt[p],
+        sc:scenario[p], proc:proceso[p], etapas:etapas[p], peritos:peritos[p], pcnt:pcnt[p],
         c104:ge(p+'-a-104').checked,
         c104d:ge(p+'-d-104').checked,
         bsl:{a:ge(p+'-a-bsl').value, d:ge(p+'-d-bsl').value},
@@ -1903,6 +1956,7 @@ function restaurarCaso(){
       ge(p+'-capact').value=d.capact||'0';
       ge(p+'-dem').value=d.dem||'0';
       if(INFO[p][d.sc]) setEscenarioUI(p,d.sc);
+      setProcUI(p,d.proc);
       if(d.etapas&&d.etapas.a&&d.etapas.d) etapas[p]=d.etapas;
       if(Array.isArray(d.peritos)){
         peritos[p]=d.peritos.filter(function(x){return TIPOS[x.tipo];});
@@ -1936,6 +1990,7 @@ function nuevoCaso(){
       ge(p+'-'+side+'-csl').value=SLIDERS_DEF[side].csl;
     });
     setEscenarioUI(p,'parcial');
+    setProcUI(p,'ordinario');
   });
   try{ localStorage.removeItem(CASO_KEY); }catch(e){}
   mzReiniciar();
@@ -1963,6 +2018,7 @@ function lrtRecibir(){
 mzIniciar();
 srIniciar();
 romIniciar();
+setProcUI('v','ordinario'); setProcUI('n','ordinario');
 restaurarCaso();
 upd('v'); upd('n');
 lrtRecibir();
