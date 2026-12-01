@@ -205,7 +205,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
   <div><div class="t1">Calculadora de costas y honorarios · Proceso laboral</div><div class="t2">Cámara Única del Trabajo · Córdoba · Art. 97 Ley 9459 / Ley 11.042</div></div>
   <div class="jp">
     <div class="jl">Jus / UE vigente</div>
-    <div class="jv" id="jusdisplay">$51.345,90 · $13.532.900,17</div>
+    <div class="jv" id="jusdisplay">$53.472,54 · $14.093.405,83</div>
     <button id="btn-update-jus" class="jp-btn" onclick="fetchJusUE()">↻ Actualizar automáticamente</button>
     <div class="jp-status" id="jus-update-status"></div>
   </div>
@@ -376,7 +376,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
         </div>
       </details>
     </div>
-    <input type="hidden" id="v-jus" value="51345.90"><input type="hidden" id="v-ue" value="13532900.17">
+    <input type="hidden" id="v-jus" value="53472.54"><input type="hidden" id="v-ue" value="14093405.83">
   </div>
   <div class="card">
     <div class="ctit">Escenario</div>
@@ -498,7 +498,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div id="manz-slot-n"></div>
     <div id="seren-slot-n"></div>
     <div id="rom-slot-n"></div>
-    <input type="hidden" id="n-jus" value="51345.90"><input type="hidden" id="n-ue" value="13532900.17">
+    <input type="hidden" id="n-jus" value="53472.54"><input type="hidden" id="n-ue" value="14093405.83">
   </div>
   <div class="card">
     <div class="ctit">Escenario</div>
@@ -932,8 +932,8 @@ function updBase(p,side){
 }
 
 function updRes(p,side){
-  var jus=gv(p+'-jus')||51345.90;
-  var ue=gv(p+'-ue')||13532900.17;
+  var jus=gv(p+'-jus')||53472.54;
+  var ue=gv(p+'-ue')||14093405.83;
   var base=getBase(p,side);
   var baseUE=ue>0?base/ue:0;
   var tramo=getEscala36(baseUE,p);
@@ -999,7 +999,7 @@ function updRes(p,side){
 }
 
 function updPeritos(p){
-  var jus=gv(p+'-jus')||51345.90;
+  var jus=gv(p+'-jus')||53472.54;
   var html='';
   var totHon=0, totAp=0, totIva=0, list=[];
   peritos[p].forEach(function(per,idx){
@@ -1235,8 +1235,8 @@ function togE(p,side,eid){
   upd(p);
 }
 function updJus(p){
-  var v=gv(p+'-jus')||51345.90;
-  var ue=gv(p+'-ue')||13532900.17;
+  var v=gv(p+'-jus')||53472.54;
+  var ue=gv(p+'-ue')||14093405.83;
   ge('jusdisplay').textContent='$'+v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' · $'+ue.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function addP(p){peritos[p].push({id:pcnt[p]++,tipo:'contador',iva:false,jus:TIPOS.contador.jus});updPeritos(p);updResumen(p);}
