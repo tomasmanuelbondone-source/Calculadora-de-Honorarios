@@ -206,7 +206,6 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
   <div class="jp">
     <div class="jl">Jus / UE vigente</div>
     <div class="jv" id="jusdisplay">$51.345,90 · $13.532.900,17</div>
-    <button id="btn-update-jus" class="jp-btn" onclick="fetchJusUE()">↻ Actualizar automáticamente</button>
     <div class="jp-status" id="jus-update-status"></div>
   </div>
 </div>
@@ -376,18 +375,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
         </div>
       </details>
     </div>
-    <div class="g2">
-      <div class="fld">
-        <label>Valor del jus ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
-        <input type="text" inputmode="decimal" id="v-jus" value="51345.90" oninput="upd('v');updJus('v')">
-        <span class="hint"><a href="https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/JUSyUnidadEconomica/1" target="_blank">ver TSJ</a></span>
-      </div>
-      <div class="fld">
-        <label>Valor de la Unidad Económica — UE ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
-        <input type="text" inputmode="decimal" id="v-ue" value="13532900.17" oninput="upd('v');updJus('v')">
-        <span class="hint">Define el tramo de la escala de mínimos del art. 36</span>
-      </div>
-    </div>
+    <input type="hidden" id="v-jus" value="51345.90"><input type="hidden" id="v-ue" value="13532900.17">
   </div>
   <div class="card">
     <div class="ctit">Escenario</div>
@@ -509,18 +497,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div id="manz-slot-n"></div>
     <div id="seren-slot-n"></div>
     <div id="rom-slot-n"></div>
-    <div class="g2">
-      <div class="fld">
-        <label>Valor del jus ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
-        <input type="text" inputmode="decimal" id="n-jus" value="51345.90" oninput="upd('n');updJus('n')">
-        <span class="hint"><a href="https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/JUSyUnidadEconomica/1" target="_blank">ver TSJ</a></span>
-      </div>
-      <div class="fld">
-        <label>Valor de la Unidad Económica — UE ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· actualizar c/mes</span></label>
-        <input type="text" inputmode="decimal" id="n-ue" value="13532900.17" oninput="upd('n');updJus('n')">
-        <span class="hint">Define el tramo de la escala de mínimos del art. 36</span>
-      </div>
-    </div>
+    <input type="hidden" id="n-jus" value="51345.90"><input type="hidden" id="n-ue" value="13532900.17">
   </div>
   <div class="card">
     <div class="ctit">Escenario</div>
@@ -1306,33 +1283,6 @@ async function fetchJusUEDesdeProxies(){
   if(!jusVal||!ueVal) throw new Error('datos inválidos');
   return {jus:jusVal, ue:ueVal, periodo:last.periodo};
 }
-async function fetchJusUE(){
-  var btn=ge('btn-update-jus');
-  var status=ge('jus-update-status');
-  var original=btn.textContent;
-  btn.disabled=true; btn.textContent='Actualizando…';
-  status.textContent='';
-  try{
-    var r;
-    try{
-      r=await fetchJusUEDesdeApiPropia();
-    }catch(e1){
-      r=await fetchJusUEDesdeProxies();
-    }
-    ['v','n'].forEach(function(p){
-      ge(p+'-jus').value=r.jus;
-      ge(p+'-ue').value=r.ue;
-    });
-    upd('v'); upd('n');
-    updJus('v');
-    status.textContent='Actualizado al '+r.periodo+' ✓ (fuente: Justicia Córdoba)';
-  }catch(e){
-    status.textContent='No se pudo actualizar automáticamente. Cargá el valor manualmente con el link de abajo.';
-  }finally{
-    btn.disabled=false; btn.textContent=original;
-  }
-}
-
 function limpiarNumero(str){
   str=String(str).replace(/[^\d.,\-]/g,'');
   if(str.indexOf(',')!==-1){
@@ -1348,7 +1298,7 @@ function limpiarNumero(str){
   }
   return str;
 }
-['v-capact','v-dem','v-jus','v-ue','v-tasamin','v-apmin','n-capact','n-dem','n-jus','n-ue','n-tasamin','n-apmin'].forEach(function(id){
+['v-capact','v-dem','v-tasamin','v-apmin','n-capact','n-dem','n-tasamin','n-apmin'].forEach(function(id){
   var el=ge(id);
   if(!el) return;
   el.addEventListener('paste',function(){
@@ -1363,15 +1313,13 @@ function limpiarNumero(str){
   });
 });
 
-var jusTocado=false;
-['v-jus','v-ue','n-jus','n-ue'].forEach(function(id){
-  ge(id).addEventListener('input',function(){ jusTocado=true; });
-});
+/* El jus y la UE se toman solos del TSJ al abrir la página; si no hay conexión, quedan los valores incluidos. */
 async function autoJusUE(){
   var status=ge('jus-update-status');
   try{
-    var r=await fetchJusUEDesdeApiPropia();
-    if(jusTocado) return;
+    var r;
+    try{ r=await fetchJusUEDesdeApiPropia(); }
+    catch(e1){ r=await fetchJusUEDesdeProxies(); }
     ['v','n'].forEach(function(p){
       ge(p+'-jus').value=r.jus;
       ge(p+'-ue').value=r.ue;
@@ -1380,7 +1328,7 @@ async function autoJusUE(){
     updJus('v');
     status.textContent='Actualizado automáticamente al '+r.periodo+' ✓';
   }catch(e){
-    status.textContent='No se pudo consultar al TSJ: se usan los valores guardados en la página.';
+    status.textContent='Valores al 01/12/2026 (sin conexión con el TSJ)';
   }
 }
 
