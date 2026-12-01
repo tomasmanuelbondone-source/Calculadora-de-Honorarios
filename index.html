@@ -206,6 +206,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
   <div class="jp">
     <div class="jl">Jus / UE vigente</div>
     <div class="jv" id="jusdisplay">$51.345,90 · $13.532.900,17</div>
+    <button id="btn-update-jus" class="jp-btn" onclick="fetchJusUE()">↻ Actualizar automáticamente</button>
     <div class="jp-status" id="jus-update-status"></div>
   </div>
 </div>
@@ -585,7 +586,12 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
   </div>
 </div>
 
-<div class="foot">Honorarios · Fuero Laboral · Córdoba · Art. 97 Ley 9459 · Ley 11.042<br>Jus y UE: <a href="https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/JUSyUnidadEconomica/1" target="_blank">Tribunal Superior de Justicia de Córdoba</a> · actualizar el jus manualmente cada mes</div>
+<div class="foot">
+  <b>Calculadora de costas y honorarios · Proceso laboral · Provincia de Córdoba</b><br>
+  Código Arancelario para Abogados y Procuradores, Ley 9459 (art. 97) y Ley 11.042 · Aportes Ley 6468<br>
+  Fuentes oficiales, con actualización automática: jus y Unidad Económica — <a href="https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/JUSyUnidadEconomica/1" target="_blank" rel="noopener">Tribunal Superior de Justicia de Córdoba</a> · tasas — Poder Judicial de Córdoba y BCRA · RIPTE — argentina.gob.ar<br>
+  Herramienta de cálculo de apoyo: sus resultados no sustituyen el criterio profesional ni la regulación judicial. Verifíquense con las fuentes oficiales antes de su uso en actuaciones.
+</div>
 </div>
 
 <script>
@@ -1313,7 +1319,15 @@ function limpiarNumero(str){
   });
 });
 
-/* El jus y la UE se toman solos del TSJ al abrir la página; si no hay conexión, quedan los valores incluidos. */
+/* El jus y la UE se toman solos del TSJ al abrir la página (y con el botón de arriba);
+   si no hay conexión, quedan los valores incluidos. */
+async function fetchJusUE(){
+  var btn=ge('btn-update-jus'), original=btn.textContent;
+  btn.disabled=true; btn.textContent='Actualizando…';
+  ge('jus-update-status').textContent='';
+  try{ await autoJusUE(); }
+  finally{ btn.disabled=false; btn.textContent=original; }
+}
 async function autoJusUE(){
   var status=ge('jus-update-status');
   try{
