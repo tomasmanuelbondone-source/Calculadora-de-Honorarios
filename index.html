@@ -237,12 +237,12 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ): solo la tasa, abajo en 🧮 «Actualizar con la tasa Romero», o la liquidación completa — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="v-capact-lrt"></span></div>
-      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="v-dem-lrt"></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="v-capact" value="0" oninput="upd('v')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Actualizador con criterio "MANZANELLI"».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ): solo la tasa, abajo en 🧮 «Actualizador con criterio "ROMERO"», o la <a href="lrt.html">🧮 liquidación LRT completa con criterio "ROMERO"</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="v-capact-lrt"></span></div>
+      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="v-dem" value="0" oninput="upd('v')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Actualizador con criterio "SEREN"».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="lrt.html">🧮 liquidación LRT con criterio "ROMERO"</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="v-dem-lrt"></span></div>
     </div>
     <div id="manz-slot-v">
       <details id="manz" class="manz">
-        <summary>🧮 Calcular el capital actualizado con Manzanelli</summary>
+        <summary>🧮 Actualizador con criterio "MANZANELLI"</summary>
         <div class="manz-body">
           <div class="manz-row">
             <div class="fld" style="max-width:210px"><label>Actualizar hasta (fecha de corte)</label><input type="text" id="manz-corte" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
@@ -293,7 +293,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     </div>
     <div id="seren-slot-v">
       <details id="seren" class="manz">
-        <summary>🧮 Calcular la demanda actualizada con Seren</summary>
+        <summary>🧮 Actualizador con criterio "SEREN"</summary>
         <div class="manz-body">
           <div class="manz-row">
             <div class="fld" style="max-width:210px"><label>Actualizar hasta (fecha de corte)</label><input type="text" id="seren-corte" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
@@ -340,7 +340,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     </div>
     <div id="rom-slot-v">
       <details id="rom" class="manz">
-        <summary>🧮 Actualizar con la tasa Romero (art. 12 inc. 2 LRT)</summary>
+        <summary>🧮 Actualizador con criterio "ROMERO" (art. 12 inc. 2 LRT)</summary>
         <div class="manz-body">
           <div class="manz-row">
             <div class="fld" style="max-width:210px"><label>Actualizar hasta (fecha de corte)</label><input type="text" id="rom-corte" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
@@ -371,7 +371,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
               <li>Cada mes aporta su variación con 3 meses de rezago (la del índice de m−3 sobre el de m−4), proporcional a los días del mes que caen en el período: redondeo a 4 decimales por mes, como la planilla del TSJ (V.12 – 19/11/2026).</li>
               <li><b>Total</b>: capital × (1 + tasa), redondeado al centavo.</li>
             </ol>
-            <p class="manz-nota">Para la liquidación completa de la LRT (VIB, coeficiente etario, piso mínimo, CAPU y 20 %), usá la <a href="lrt.html">calculadora LRT (Romero)</a>.</p>
+            <p class="manz-nota">Para la liquidación completa de la LRT (VIB, coeficiente etario, piso mínimo, CAPU y 20 %), usá la <a href="lrt.html">liquidación LRT con criterio "ROMERO"</a>.</p>
           </details>
         </div>
       </details>
@@ -505,8 +505,8 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Datos base</div>
     <div class="chint">Cargá los montos de la sentencia: son la base de todo el cálculo posterior.</div>
     <div class="g2" style="margin-bottom:12px">
-      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Calcular el capital actualizado con Manzanelli».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ): solo la tasa, abajo en 🧮 «Actualizar con la tasa Romero», o la liquidación completa — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="n-capact-lrt"></span></div>
-      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Calcular la demanda actualizada con Seren».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="lrt.html">🧮 calculalo en la calculadora LRT (Romero)</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="n-dem-lrt"></span></div>
+      <div class="fld"><label>Capital actualizado ($) <span style="font-weight:400;font-size:10px;color:var(--tx3)">· fallo Manzanelli (TSJ)</span></label><input type="text" inputmode="decimal" id="n-capact" value="0" oninput="upd('n')"><span class="hint">Capital + intereses según el fallo Manzanelli del TSJ. Calculalo abajo, en 🧮 «Actualizador con criterio "MANZANELLI"».<br><b>LRT:</b> se actualiza conforme el fallo Romero (TSJ): solo la tasa, abajo en 🧮 «Actualizador con criterio "ROMERO"», o la <a href="lrt.html">🧮 liquidación LRT completa con criterio "ROMERO"</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="n-capact-lrt"></span></div>
+      <div class="fld"><label>Demanda actualizada ($)</label><input type="text" inputmode="decimal" id="n-dem" value="0" oninput="upd('n')"><span class="hint">Actualizala con <a href="https://www.justiciacordoba.gob.ar/planillacalculosjudiciales/Pages/CalculadoraTasa.aspx" target="_blank">SEREN (TSJ Córdoba)</a> o calculala abajo, en 🧮 «Actualizador con criterio "SEREN"».<br><b>LRT:</b> la demanda actualizada también va con Romero, igual que el capital — <a href="lrt.html">🧮 liquidación LRT con criterio "ROMERO"</a> · <a href="https://docs.google.com/spreadsheets/d/1vpzXv_2oi29xl5I1UzLc3654dy2vCHgF/edit?gid=57553591#gid=57553591" target="_blank" rel="noopener">o en la planilla Romero</a></span><span class="hint lrt-ok" id="n-dem-lrt"></span></div>
     </div>
     <div id="manz-slot-n"></div>
     <div id="seren-slot-n"></div>
