@@ -48,24 +48,44 @@ a{color:var(--ac)}
 .sumactions{display:flex;gap:10px;flex-wrap:wrap}
 .print-only{display:none}
 @media print{
+  @page{size:A4;margin:14mm 14mm 17mm;
+    @top-left{content:""} @top-center{content:""} @top-right{content:""} @bottom-center{content:""}
+    @bottom-left{content:"Calculadora de Costas y Honorarios · Fuero Laboral · Provincia de Córdoba";font-size:8pt;color:#667085}
+    @bottom-right{content:"Página " counter(page) " de " counter(pages);font-size:8pt;color:#667085}}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .topbar,.lead,.tabs,.card,.foot,.printbtn,.sumactions{display:none !important}
-  body,.wrap{padding:0;margin:0;background:#fff}
-  .sumcard{box-shadow:none;border:1px solid #999;background:#fff}
+  body,.wrap{padding:0;margin:0;background:#fff;color:#111}
+  .sumcard{box-shadow:none;border:none;background:none;padding:0;margin:0}
   .sumcard .ctit,.sumcard .chint{display:none}
   .print-only{display:block !important}
-  .print-title{font-weight:700;font-size:16px;margin-bottom:10px;color:#000}
-  .print-sub{font-weight:700;font-size:13px;margin:6px 0 4px;color:#000;text-transform:uppercase;letter-spacing:.04em}
-  .print-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;color:#000}
-  .print-tbl th,.print-tbl td{border:1px solid #999;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}
-  .print-tbl th{width:30%;background:#f1f1f1;font-weight:700}
+  .print-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1863A8;padding-bottom:8px;margin-bottom:10px}
+  .print-title{font-weight:800;font-size:19px;color:#1863A8;line-height:1.2}
+  .print-subtitle{font-size:11.5px;color:#555;margin-top:2px}
+  .print-meta{text-align:right;font-size:11px;color:#555;line-height:1.5}
+  .print-badge{display:inline-block;background:#1863A8;color:#fff;border-radius:10px;padding:2px 11px;font-weight:700;font-size:11px}
+  .print-sec-title{font-size:13px;font-weight:700;color:#1863A8;border-bottom:1px solid #1863A8;padding-bottom:3px;margin:18px 0 6px;break-after:avoid}
+  .print-sub{font-weight:700;font-size:12px;margin:12px 0 5px;color:#14507F;text-transform:uppercase;letter-spacing:.04em;border-left:3px solid #1863A8;padding-left:7px;break-after:avoid}
+  .print-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:8px;color:#111}
+  .print-tbl th,.print-tbl td{border:none;border-bottom:1px solid #DDE3EA;padding:4px 7px;text-align:left;vertical-align:top;font-weight:400}
+  .print-tbl th{width:30%;background:#EEF4FB;font-weight:700;color:#14507F}
+  .print-tbl thead th{border-bottom:1.5px solid #1863A8}
+  .print-datos th{width:17%}
+  .print-datos td{width:33%;font-weight:600}
   .print-steps th{width:auto}
   .print-steps td:first-child{width:24%;font-weight:700}
   .print-steps .pi{text-align:right;white-space:nowrap}
-  .print-steps tr{page-break-inside:avoid}
-  .print-manz{font-size:11px}
+  .print-steps tr{break-inside:avoid}
+  .print-total-last tr:last-child td{background:#EBF5FF;border-top:1.5px solid #1863A8;border-bottom:1.5px solid #1863A8}
+  .print-manz{font-size:10.5px}
   .print-manz th{width:auto}
   .print-manz .pi{text-align:right;white-space:nowrap}
-  .print-nota{font-size:10.5px;color:#222;margin:-6px 0 12px}
+  .print-nota{font-size:10px;color:#444;margin:-2px 0 9px}
+  .sumcard #v-resumen,.sumcard #n-resumen{border:1px solid #BFD7EE;border-radius:6px;padding:4px 12px 8px;background:#F5F9FE;break-inside:avoid}
+  .sumcard .sum-row{padding:4px 0;border-bottom:1px dotted #C5D0DC;color:#111;font-size:12px}
+  .sumcard .sum-row.sub{padding-left:14px;font-size:11px;color:#555}
+  .sumcard .sum-row.total{border:none;border-top:2px solid #1863A8;background:#EBF5FF;margin:7px -12px -8px;padding:9px 12px;color:#1863A8;font-size:13px;border-radius:0 0 6px 6px}
+  .sumcard .sum-row.total .sum-v{font-size:17px}
+  .print-legend{font-size:10px;color:#555;border-top:1px solid #DDE3EA;padding-top:6px;margin-top:16px;line-height:1.5}
 }
 .sum-row.total .sum-v{font-size:19px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -231,6 +251,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="chint">Vista consolidada de todos los rubros calculados más abajo. Cada uno puede corresponder a una parte distinta del proceso.</div>
     <div class="print-only" id="v-print"></div>
     <div id="v-resumen"></div>
+    <div class="print-only" id="v-print-det"></div>
     <div class="sumactions"><button class="printbtn" onclick="window.print()">🖶 Imprimir resumen</button><button class="printbtn" onclick="nuevoCaso()">↺ Nuevo caso</button></div>
   </div>
   <div class="card">
@@ -499,6 +520,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="chint">Vista consolidada de todos los rubros calculados más abajo. Cada uno puede corresponder a una parte distinta del proceso.</div>
     <div class="print-only" id="n-print"></div>
     <div id="n-resumen"></div>
+    <div class="print-only" id="n-print-det"></div>
     <div class="sumactions"><button class="printbtn" onclick="window.print()">🖶 Imprimir resumen</button><button class="printbtn" onclick="nuevoCaso()">↺ Nuevo caso</button></div>
   </div>
   <div class="card">
@@ -1140,7 +1162,9 @@ function updResumen(p){
     '<div class="sum-row"><span class="sum-l">Aportes Ley 6468 (1%)</span><span class="sum-v">'+fmt(r.aporte1||0)+'</span></div>'+
     '<div class="sum-row total"><span class="sum-l">Total general (todos los rubros)</span><span class="sum-v">'+fmt(granTotal)+'</span></div>';
   ge(p+'-resumen').innerHTML=html;
-  ge(p+'-print').innerHTML=htmlImpresion(p);
+  var partesImp=htmlImpresion(p).split('<!--SPLIT-->');
+  ge(p+'-print').innerHTML=partesImp[0];
+  ge(p+'-print-det').innerHTML=partesImp[1]||'';
   guardarCaso();
 }
 
@@ -1162,8 +1186,8 @@ function htmlImpresion(p){
   var det=r.det||{};
   var ley=(p==='n')?'CA Nuevo · Ley 11.042':'CA Viejo · Ley 9459';
   var fila=function(k,v){return '<tr><th>'+k+'</th><td>'+v+'</td></tr>';};
-  var tabla=function(titulo,filas){
-    return '<div class="print-sub">'+titulo+'</div><table class="print-tbl print-steps">'+
+  var tabla=function(titulo,filas,conTotal){
+    return '<div class="print-sub">'+titulo+'</div><table class="print-tbl print-steps'+(conTotal?' print-total-last':'')+'">'+
       '<thead><tr><th>Concepto</th><th>Cómo se calcula</th><th class="pi">Importe</th></tr></thead><tbody>'+
       filas.map(function(f){return '<tr><td>'+f[0]+'</td><td>'+f[1]+'</td><td class="pi">'+(f[2]||'')+'</td></tr>';}).join('')+
       '</tbody></table>';
@@ -1181,7 +1205,7 @@ function htmlImpresion(p){
     ];
     if(d.add104) filas.push(['Adicional art. 104 inc. 5','3 jus × '+fmt(d.jus)+' = '+fmt(d.add104),'+ '+fmt(d.add104)]);
     filas.push(['<b>Honorario final</b>','= '+fj(d.hon/d.jus),'<b>'+fmt(d.hon)+'</b>']);
-    return tabla(nombre,filas);
+    return tabla(nombre,filas,true);
   };
   var peritos=function(){
     var list=r.peritosList||[]; if(!list.length) return '';
@@ -1240,16 +1264,20 @@ function htmlImpresion(p){
       ['Aporte Ley 6468 (se computa una vez)','1% de '+fmt(t.base)+' = '+fmt(t.apRaw)+cmp(t.apRaw,t.apMin,'por parte'),fmt(t.ap)]
     ]);
   };
-  return '<div class="print-title">Calculadora de Costas y Honorarios · Fuero Laboral · Provincia de Córdoba</div>'+
-    '<table class="print-tbl">'+
-      fila('Ley aplicada',ley)+
-      fila('Tipo de proceso',getProc(p).label)+
-      fila('Escenario',ESC_NOMBRE[scenario[p]]||scenario[p])+
-      fila('Capital actualizado',fmt(gv(p+'-capact')))+
-      fila('Demanda actualizada',fmt(gv(p+'-dem')))+
-      fila('Jus / UE',fmt(gv(p+'-jus'))+' / '+fmt(gv(p+'-ue')))+
-      fila('Fecha de impresión','<span class="print-fecha"></span>')+
+  var par=function(k1,v1,k2,v2){return '<tr><th>'+k1+'</th><td>'+v1+'</td><th>'+k2+'</th><td>'+v2+'</td></tr>';};
+  /* Primera parte: encabezado, datos del caso y título del resumen (el resumen se imprime a continuación).
+     Segunda parte (después de la marca): detalle del cálculo y leyenda. */
+  return '<div class="print-head"><div><div class="print-title">Calculadora de Costas y Honorarios</div>'+
+      '<div class="print-subtitle">Fuero Laboral · Provincia de Córdoba</div></div>'+
+      '<div class="print-meta"><div class="print-badge">'+ley+'</div><div>Impreso el <span class="print-fecha">'+new Date().toLocaleDateString('es-AR')+'</span></div></div></div>'+
+    '<table class="print-tbl print-datos">'+
+      par('Tipo de proceso',getProc(p).label,'Escenario',ESC_NOMBRE[scenario[p]]||scenario[p])+
+      par('Capital actualizado',fmt(gv(p+'-capact')),'Demanda actualizada',fmt(gv(p+'-dem')))+
+      par('Valor del jus',fmt(gv(p+'-jus')),'Unidad Económica (UE)',fmt(gv(p+'-ue')))+
     '</table>'+
+    '<div class="print-sub">Resumen general</div>'+
+    '<!--SPLIT-->'+
+    '<div class="print-sec-title">Detalle del cálculo</div>'+
     manzanelli('capact')+
     manzanelli('dem')+
     seren()+
@@ -1259,7 +1287,7 @@ function htmlImpresion(p){
     abogado('d','Abogado demandada — cómo se calcula')+
     peritos()+
     tasas()+
-    '<div class="print-sub">Resumen general</div>';
+    '<p class="print-legend">Herramienta de cálculo de apoyo: los importes son estimativos y no sustituyen el criterio profesional ni la regulación judicial. Se recomienda verificarlos con las fuentes oficiales (Tribunal Superior de Justicia de Córdoba, BCRA, argentina.gob.ar) antes de su uso en actuaciones.</p>';
 }
 window.addEventListener('beforeprint',function(){
   var hoy=new Date().toLocaleDateString('es-AR');
