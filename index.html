@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Costas y Honorarios · Proceso Laboral · Córdoba</title>
+<title>Calculadora de Costas y Honorarios · Fuero Laboral · Córdoba</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -19,13 +19,13 @@
 }
 body{font-family:var(--f);font-size:14px;color:var(--tx);background:var(--bg);line-height:1.45}
 a{color:var(--ac)}
-.topbar{background:linear-gradient(120deg,#1863A8,#2272C7);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.t1{font-size:17px;font-weight:700}
-.t2{font-size:12px;opacity:.8;margin-top:3px}
-.jp{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:7px 16px;font-size:12px;text-align:right;max-width:260px}
+.topbar{background:linear-gradient(120deg,#1863A8,#2272C7);color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.t1{font-size:18px;font-weight:700;letter-spacing:.01em}
+.t2{font-size:12px;opacity:.85;margin-top:2px}
+.jp{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:5px 14px;font-size:12px;text-align:right;max-width:260px}
 .jp .jl{opacity:.75;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
 .jp .jv{font-weight:700;font-size:13px}
-.jp-btn{margin-top:7px;width:100%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--f)}
+.jp-btn{margin-top:4px;width:100%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--f)}
 .jp-btn:hover{background:rgba(255,255,255,.32)}
 .jp-btn:disabled{opacity:.65;cursor:default}
 .jp-status{font-size:10px;margin-top:5px;opacity:.9;line-height:1.4}
@@ -202,7 +202,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
 <body>
 
 <div class="topbar">
-  <div><div class="t1">Calculadora de costas y honorarios · Proceso laboral</div><div class="t2">Cámara Única del Trabajo · Córdoba · Art. 97 Ley 9459 / Ley 11.042</div></div>
+  <div><div class="t1">Calculadora de Costas y Honorarios</div><div class="t2">Fuero Laboral · Provincia de Córdoba · Código Arancelario (Leyes 9459 y 11.042)</div></div>
   <div class="jp">
     <div class="jl">Jus / UE vigente</div>
     <div class="jv" id="jusdisplay">$53.472,54 · $14.093.405,83</div>
@@ -212,7 +212,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
 </div>
 
 <div class="wrap">
-<div class="lead">Calculá los honorarios del abogado actor, del abogado demandada y de los peritos intervinientes en un juicio laboral, según las etapas del proceso que se cumplieron y cómo terminó la causa. Cargá los montos, elegí un escenario y ajustá los criterios dentro de los márgenes que permite la ley — el resumen general se actualiza solo.</div>
+<div class="lead">Herramienta de cálculo para el proceso laboral: honorarios de los abogados de las partes y de los peritos (juicio ordinario y abreviado), tasa de justicia y aportes, y actualización de créditos con los criterios del TSJ (Manzanelli, Seren y Romero). Cargá los montos, elegí el escenario y ajustá los criterios dentro de los márgenes legales: el resumen general se actualiza solo.</div>
 
 <div class="card">
   <div class="ctit">¿Qué ley aplica?</div>
@@ -613,7 +613,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
 </div>
 
 <div class="foot">
-  <b>Calculadora de costas y honorarios · Proceso laboral · Provincia de Córdoba</b><br>
+  <b>Calculadora de Costas y Honorarios · Fuero Laboral · Provincia de Córdoba</b><br>
   Código Arancelario para Abogados y Procuradores, Ley 9459 (art. 97) y Ley 11.042 · Aportes Ley 6468<br>
   Fuentes oficiales, con actualización automática: jus y Unidad Económica — <a href="https://www.justiciacordoba.gob.ar/justiciacordoba/Servicios/JUSyUnidadEconomica/1" target="_blank" rel="noopener">Tribunal Superior de Justicia de Córdoba</a> · tasas — Poder Judicial de Córdoba y BCRA · RIPTE — argentina.gob.ar<br>
   Herramienta de cálculo de apoyo: sus resultados no sustituyen el criterio profesional ni la regulación judicial. Verifíquense con las fuentes oficiales antes de su uso en actuaciones.
@@ -1240,7 +1240,7 @@ function htmlImpresion(p){
       ['Aporte Ley 6468 (se computa una vez)','1% de '+fmt(t.base)+' = '+fmt(t.apRaw)+cmp(t.apRaw,t.apMin,'por parte'),fmt(t.ap)]
     ]);
   };
-  return '<div class="print-title">Calculadora de costas y honorarios · Proceso laboral · Córdoba</div>'+
+  return '<div class="print-title">Calculadora de Costas y Honorarios · Fuero Laboral · Provincia de Córdoba</div>'+
     '<table class="print-tbl">'+
       fila('Ley aplicada',ley)+
       fila('Tipo de proceso',getProc(p).label)+
