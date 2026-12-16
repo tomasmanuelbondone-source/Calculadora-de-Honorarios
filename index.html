@@ -923,7 +923,6 @@ function dSyncCols(p){
 function dRender(p){
   var ex=dems[p];
   var h='';
-  if(ex.length) h+='<div class="chint" style="margin:10px 0 6px">El escenario de arriba corresponde al <b>Demandado 1</b>. Cada demandado tiene su propio resultado y su honorario (si un mismo abogado representa a varios, se le regula por cada uno según cómo salga). El abogado del actor se regula una sola vez (sobre la condena si hay algún demandado condenado) y la tasa de justicia y los aportes también se calculan una sola vez.</div>';
   ex.forEach(function(x,i){
     var side='d'+x.id;
     var scb=(p==='n'?['parcial','rechazo']:['parcial','total','rechazo']).map(function(k){
