@@ -550,8 +550,8 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
     <div class="ctit">Escenario</div>
     <div class="chint">Elegí cómo terminó el juicio: esto define qué base regulatoria corresponde a cada abogado.</div>
     <div class="sc-row">
-      <button class="sb on" id="n-sc-parcial" onclick="setSc('n','parcial')">Acogimiento parcial</button>
-      <button class="sb" id="n-sc-total" onclick="setSc('n','total')">Acogimiento total</button>
+      <button class="sb on" id="n-sc-parcial" onclick="setSc('n','parcial')">Acogimiento (total o parcial)</button>
+      <button class="sb" id="n-sc-total" onclick="setSc('n','total')" style="display:none">Acogimiento total</button>
       <button class="sb" id="n-sc-rechazo" onclick="setSc('n','rechazo')">Rechazo</button>
     </div>
     <div class="info" id="n-info">Art. 30 · Inc. 1 (actor): condena · Inc. 2 (demandado): demanda − condena · Inc. 3 (ambos): ninguna base puede ser menor al 50% de la demanda</div>
@@ -890,17 +890,17 @@ function escDe(p,side){
   if(side==='d') return scenario[p];
   var x=demDe(p,side); return x?x.sc:scenario[p];
 }
-function compartido(p,side){ var x=demDe(p,side); return !!(x&&x.share); }
 function abLabelD(p,side){
-  if(!dems[p].length) return 'demandada';
-  var s='demandado '+numDe(p,side);
-  var comp=dems[p].filter(function(x){return x.share===side;}).map(function(x){return numDe(p,'d'+x.id);});
-  if(comp.length) s+=' (también '+(comp.length>1?'de los demandados ':'del demandado ')+comp.join(' y ')+')';
-  return s;
+  return dems[p].length?('demandado '+numDe(p,side)):'demandada';
+}
+/* En CA Nuevo (art. 30) el acogimiento total y el parcial dan la misma base: se muestra una sola opción */
+function escNombre(p,k){
+  if(p==='n'&&k!=='rechazo') return 'Acogimiento (total o parcial)';
+  return ESC_NOMBRE[k]||k;
 }
 function escTexto(p){
-  if(!dems[p].length) return ESC_NOMBRE[scenario[p]]||scenario[p];
-  return ladosD(p).map(function(s){ return 'Demandado '+numDe(p,s)+': '+(ESC_NOMBRE[escDe(p,s)]||escDe(p,s)); }).join(' · ');
+  if(!dems[p].length) return escNombre(p,scenario[p]);
+  return ladosD(p).map(function(s){ return 'Demandado '+numDe(p,s)+': '+escNombre(p,escDe(p,s)); }).join(' · ');
 }
 function dCol(p,side){
   if(ge(p+'-'+side+'-lhead')) return;
@@ -917,39 +917,20 @@ function dSyncCols(p){
     if(!vivos[side]) c.remove();
   });
   ladosD(p).forEach(function(s){
-    var h=ge(p+'-'+s+'-lhead');
-    h.textContent='Abogado '+abLabelD(p,s);
-    h.closest('.lcol').style.display=compartido(p,s)?'none':'';
+    ge(p+'-'+s+'-lhead').textContent='Abogado '+abLabelD(p,s);
   });
 }
 function dRender(p){
   var ex=dems[p];
-  ex.forEach(function(x,i){
-    if(!x.share) return;
-    var o=(x.share==='d')?{share:''}:demDe(p,x.share);
-    if(!(o&&!o.share&&(x.share==='d'||ex.indexOf(o)<i))) x.share='';
-  });
   var h='';
-  if(ex.length) h+='<div class="chint" style="margin:10px 0 6px">El escenario de arriba corresponde al <b>Demandado 1</b>. El abogado del actor se regula una sola vez (sobre la condena si hay algún demandado condenado) y la tasa de justicia y los aportes también se calculan una sola vez.</div>';
+  if(ex.length) h+='<div class="chint" style="margin:10px 0 6px">El escenario de arriba corresponde al <b>Demandado 1</b>. Cada demandado tiene su propio resultado y su honorario (si un mismo abogado representa a varios, se le regula por cada uno según cómo salga). El abogado del actor se regula una sola vez (sobre la condena si hay algún demandado condenado) y la tasa de justicia y los aportes también se calculan una sola vez.</div>';
   ex.forEach(function(x,i){
     var side='d'+x.id;
-    var cand=[{s:'d',n:1}];
-    ex.forEach(function(y,j){ if(j<i && !y.share) cand.push({s:'d'+y.id,n:j+2}); });
-    var scb=['parcial','total','rechazo'].map(function(k){
-      return '<button class="sb'+(x.sc===k?' on':'')+'" onclick="setScD(\''+p+'\',\''+side+'\',\''+k+'\')">'+ESC_NOMBRE[k]+'</button>';
+    var scb=(p==='n'?['parcial','rechazo']:['parcial','total','rechazo']).map(function(k){
+      return '<button class="sb'+(x.sc===k?' on':'')+'" onclick="setScD(\''+p+'\',\''+side+'\',\''+k+'\')">'+escNombre(p,k)+'</button>';
     }).join('');
-    var aviso='';
-    if(x.share){
-      var oSc=escDe(p,x.share);
-      aviso='<div class="mhint" style="margin-top:6px">Un solo honorario para este abogado: se regula con el resultado del <b>Demandado '+numDe(p,x.share)+'</b> ('+ESC_NOMBRE[oSc]+').'+
-        (oSc!==x.sc?' <span class="bwarn">⚠ este demandado tiene otro resultado ('+ESC_NOMBRE[x.sc]+')</span>':'')+'</div>';
-    }
     h+='<div class="pblock"><div class="ptop"><span class="pname">Demandado '+(i+2)+'</span></div>'+
       '<div class="sc-row" style="margin:6px 0">'+scb+'</div>'+
-      '<div class="fld"><label>Abogado</label><select onchange="setShare(\''+p+'\',\''+side+'\',this.value)">'+
-        '<option value="">Abogado propio</option>'+
-        cand.map(function(c){return '<option value="'+c.s+'"'+(x.share===c.s?' selected':'')+'>Comparte abogado con el Demandado '+c.n+'</option>';}).join('')+
-      '</select></div>'+aviso+
       '<button class="delbtn" onclick="rmD(\''+p+'\',\''+side+'\')">✕ Quitar demandado</button></div>';
   });
   ge(p+'-dems').innerHTML=h;
@@ -957,7 +938,7 @@ function dRender(p){
 }
 function addD(p){
   var id=dcnt[p]++;
-  dems[p].push({id:id,sc:'rechazo',share:''});
+  dems[p].push({id:id,sc:'rechazo'});
   etapas[p]['d'+id]={e1:1,e2:1,e3:1,e4:1};
   dRender(p); upd(p);
 }
@@ -969,7 +950,6 @@ function rmD(p,side){
   dRender(p); upd(p);
 }
 function setScD(p,side,sc){ var x=demDe(p,side); if(x) x.sc=sc; dRender(p); upd(p); }
-function setShare(p,side,v){ var x=demDe(p,side); if(x) x.share=v; dRender(p); upd(p); }
 
 function ge(id){return document.getElementById(id);}
 function gv(id){return parseFloat(ge(id).value)||0;}
@@ -1262,7 +1242,7 @@ function updTasas(p){
 
 function updResumen(p){
   var r=results[p];
-  var dl=r.dList||[{side:'d',num:1,label:'demandada',comp:false,hon:r.d||0}];
+  var dl=r.dList||[{side:'d',num:1,label:'demandada',hon:r.d||0}];
   var honD=dl.reduce(function(s,x){return s+(x.hon||0);},0);
   var granTotal=(r.a||0)+honD+(r.peritosHon||0)+(r.peritosAp||0)+(r.peritosIva||0)+(r.tasa||0)+(r.aporte1||0);
   var peritosRows=(r.peritosList||[]).map(function(pl){
@@ -1272,7 +1252,7 @@ function updResumen(p){
     '<div class="sum-row"><span class="sum-l">'+(r.condenaLabel||'Capital actualizado')+'</span><span class="sum-v">'+fmt(r.condena||0)+'</span></div>'+
     '<div style="border-top:1px solid var(--ac-bd);margin:8px 0 4px"></div>'+
     '<div class="sum-row"><span class="sum-l">Honorarios abogado actor</span><span class="sum-v">'+fmt(r.a||0)+'</span></div>'+
-    dl.filter(function(x){return !x.comp;}).map(function(x){
+    dl.map(function(x){
       return '<div class="sum-row"><span class="sum-l">Honorarios abogado '+x.label+'</span><span class="sum-v">'+fmt(x.hon||0)+'</span></div>';
     }).join('')+
     peritosRows+
@@ -1404,7 +1384,7 @@ function htmlImpresion(p){
     romero('capact')+
     romero('dem')+
     abogado('a','Abogado actor — cómo se calcula')+
-    ladosD(p).filter(function(s){return !compartido(p,s);}).map(function(s){
+    ladosD(p).map(function(s){
       return abogado(s,'Abogado '+abLabelD(p,s)+' — cómo se calcula');
     }).join('')+
     peritos()+
@@ -1420,16 +1400,12 @@ function upd(p){
   dSyncCols(p);
   var dl=[];
   ladosAb(p).forEach(function(s){
-    if(s!=='a'){
-      var comp=compartido(p,s);
-      dl.push({side:s,num:numDe(p,s),label:abLabelD(p,s),comp:comp});
-      if(comp){ results[p][s]=0; if(results[p].det) delete results[p].det[s]; return; }
-    }
+    if(s!=='a') dl.push({side:s,num:numDe(p,s),label:abLabelD(p,s)});
     updEtapas(p,s);
     updBase(p,s);
     updRes(p,s);
   });
-  dl.forEach(function(x){ x.hon=x.comp?0:(results[p][x.side]||0); });
+  dl.forEach(function(x){ x.hon=results[p][x.side]||0; });
   results[p].dList=dl;
   updPeritos(p);
   updTasas(p);
@@ -1447,6 +1423,7 @@ function swTab(t){
   guardarCaso();
 }
 function setSc(p,sc){
+  if(p==='n'&&sc==='total') sc='parcial';
   scenario[p]=sc;
   ['parcial','total','rechazo'].forEach(function(s){ge(p+'-sc-'+s).classList.toggle('on',s===sc);});
   ge(p+'-info').textContent=INFO[p][sc];
@@ -2110,6 +2087,7 @@ function guardarCaso(){
   }catch(e){}
 }
 function setEscenarioUI(p,sc){
+  if(p==='n'&&sc==='total') sc='parcial';
   scenario[p]=sc;
   ['parcial','total','rechazo'].forEach(function(x){ge(p+'-sc-'+x).classList.toggle('on',x===sc);});
   ge(p+'-info').textContent=INFO[p][sc];
@@ -2126,7 +2104,7 @@ function restaurarCaso(){
       setProcUI(p,d.proc);
       if(d.etapas&&d.etapas.a&&d.etapas.d) etapas[p]=d.etapas;
       dems[p]=Array.isArray(d.dems)?d.dems.filter(function(x){return x&&x.id>=2;}).map(function(x){
-        return {id:x.id,sc:INFO[p][x.sc]?x.sc:'rechazo',share:x.share||''};
+        return {id:x.id,sc:INFO[p][x.sc]?(p==='n'&&x.sc==='total'?'parcial':x.sc):'rechazo'};
       }):[];
       dcnt[p]=Math.max(d.dcnt||2,dems[p].reduce(function(m,x){return Math.max(m,x.id);},1)+1);
       dems[p].forEach(function(x){ if(!etapas[p]['d'+x.id]) etapas[p]['d'+x.id]={e1:1,e2:1,e3:1,e4:1}; });
