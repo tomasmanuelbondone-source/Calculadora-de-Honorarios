@@ -53,7 +53,7 @@ a{color:var(--ac)}
     @bottom-left{content:"Calculadora de Costas y Honorarios · Fuero Laboral · Provincia de Córdoba";font-size:8pt;color:#667085}
     @bottom-right{content:"Página " counter(page) " de " counter(pages);font-size:8pt;color:#667085}}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .topbar,.lead,.tabs,.card,.foot,.printbtn,.sumactions{display:none !important}
+  .topbar,.lead,.privacidad,.tabs,.card,.foot,.printbtn,.sumactions{display:none !important}
   body,.wrap{padding:0;margin:0;background:#fff;color:#111}
   .sumcard{box-shadow:none;border:none;background:none;padding:0;margin:0}
   .sumcard .ctit,.sumcard .chint{display:none}
@@ -216,6 +216,9 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
 .trl{font-size:13px;color:var(--tx2)}.trv{font-size:13px;font-weight:700}
 .trow.sub .trl{padding-left:14px;font-size:12px;color:var(--tx3)}.trow.sub .trv{font-size:12px}
 .trow.tot .trl{font-weight:700;color:var(--tx)}.trow.tot .trv{color:var(--ac-tx);font-size:14px}
+.privacidad{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--ac-bg);border:1px solid var(--ac-bd);border-radius:var(--r);padding:8px 14px;font-size:12px;color:var(--ac-tx);margin-bottom:12px;line-height:1.5}
+.privacidad button{background:none;border:1px solid var(--ac-bd);border-radius:var(--r);padding:4px 11px;font-size:11.5px;font-weight:600;color:var(--ac-tx);cursor:pointer;font-family:var(--f)}
+.privacidad button:hover{background:#fff}
 .foot{text-align:center;padding:22px 16px;font-size:11px;color:var(--tx3);border-top:1px solid var(--bd);margin-top:6px;line-height:1.9}
 </style>
 </head>
@@ -232,6 +235,7 @@ input[type=range]{width:100%;accent-color:var(--ok);cursor:pointer}
 </div>
 
 <div class="wrap">
+<div class="privacidad"><span>🔒 Los datos que cargás quedan <b>solo en este navegador</b> y no se envían a ningún servidor.</span><button type="button" onclick="borrarDatosEquipo()">Borrar datos de este equipo</button></div>
 <div class="lead">Herramienta de cálculo para el proceso laboral: honorarios de los abogados de las partes y de los peritos (juicio ordinario y abreviado), tasa de justicia y aportes, y actualización de créditos con los criterios del TSJ (Manzanelli, Seren y Romero). Cargá los montos, elegí el escenario y ajustá los criterios dentro de los márgenes legales: el resumen general se actualiza solo.</div>
 
 <div class="card">
@@ -858,6 +862,19 @@ var scenario={v:'parcial',n:'parcial'};
 var peritos={v:[],n:[]};
 var pcnt={v:1,n:1};
 var results={v:{},n:{}};
+
+/* Guardado local: no se escribe nada en el navegador hasta que la persona usa la calculadora
+   (así, después de «Borrar datos de este equipo» no queda ni un caso en blanco guardado). */
+var HUBO_USO=false;
+['input','change','click','keydown'].forEach(function(ev){ document.addEventListener(ev,function(){ HUBO_USO=true; },true); });
+function borrarDatosEquipo(){
+  if(!confirm('¿Borrar todos los datos guardados en este equipo? Se elimina el caso cargado y las planillas de actualización. El jus y la UE se vuelven a consultar solos.')) return;
+  try{
+    Object.keys(localStorage).filter(function(k){return k.indexOf('calc-')===0;}).forEach(function(k){ localStorage.removeItem(k); });
+  }catch(e){}
+  HUBO_USO=false;
+  location.reload();
+}
 
 /* Varios demandados. El «Demandado 1» es el de siempre (lado 'd', escenario de arriba).
    Los demás (lados 'd2', 'd3'…) tienen su propio resultado y, salvo que compartan abogado, su propio honorario.
@@ -1554,7 +1571,7 @@ function mzMover(p){ var s=ge('manz-slot-'+p), m=ge('manz'); if(s&&m&&m.parentNo
 function mzHoy(){ var d=new Date(); return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()); }
 function mzFila(desc,cap,desde){ return {id:++MZ.seq,desc:desc||'',cap:cap||'',desde:desde||''}; }
 function mzEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-function mzGuardar(){ try{ localStorage.setItem(MZ.KEY,JSON.stringify({rows:MZ.rows,corte:ge('manz-corte').value})); }catch(e){} }
+function mzGuardar(){ if(!HUBO_USO) return; try{ localStorage.setItem(MZ.KEY,JSON.stringify({rows:MZ.rows,corte:ge('manz-corte').value})); }catch(e){} }
 function mzConstruir(){
   var tb=ge('manz-filas'); tb.innerHTML='';
   MZ.rows.forEach(function(r){
@@ -1739,7 +1756,7 @@ function srIdx(ms){ return Math.round((ms-SR_F0)/ManzCalc.DAY); }
 function srTieneIndice(ms){ return MANZ_F[srIdx(ms)]!==undefined; }
 function srMover(p){ var s=ge('seren-slot-'+p), m=ge('seren'); if(s&&m&&m.parentNode!==s) s.appendChild(m); }
 function srFila(desc,cap,desde){ return {id:++SR.seq,desc:desc||'',cap:cap||'',desde:desde||''}; }
-function srGuardar(){ try{ localStorage.setItem(SR.KEY,JSON.stringify({rows:SR.rows,corte:ge('seren-corte').value})); }catch(e){} }
+function srGuardar(){ if(!HUBO_USO) return; try{ localStorage.setItem(SR.KEY,JSON.stringify({rows:SR.rows,corte:ge('seren-corte').value})); }catch(e){} }
 function srConstruir(){
   var tb=ge('seren-filas'); tb.innerHTML='';
   SR.rows.forEach(function(r){
@@ -1947,7 +1964,7 @@ var ROM={rows:[],seq:0,results:[],tot:null,KEY:'calc-romero-v1',aplicado:{v:null
 function romPct(t){ return (t*100).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; }
 function romMover(p){ var s=ge('rom-slot-'+p), m=ge('rom'); if(s&&m&&m.parentNode!==s) s.appendChild(m); }
 function romFila(desc,cap,desde){ return {id:++ROM.seq,desc:desc||'',cap:cap||'',desde:desde||''}; }
-function romGuardar(){ try{ localStorage.setItem(ROM.KEY,JSON.stringify({rows:ROM.rows,corte:ge('rom-corte').value})); }catch(e){} }
+function romGuardar(){ if(!HUBO_USO) return; try{ localStorage.setItem(ROM.KEY,JSON.stringify({rows:ROM.rows,corte:ge('rom-corte').value})); }catch(e){} }
 function romConstruir(){
   var tb=ge('rom-filas'); tb.innerHTML='';
   ROM.rows.forEach(function(r){
@@ -2060,6 +2077,7 @@ function romIniciar(){
 var CASO_KEY='calc-honorarios-caso-v1';
 var SLIDERS_DEF={a:{bsl:20,csl:22.5},d:{bsl:30,csl:22.5}};
 function guardarCaso(){
+  if(!HUBO_USO) return;
   try{
     var s={tab:ge('pn').classList.contains('on')?'n':'v'};
     ['v','n'].forEach(function(p){
@@ -2157,6 +2175,7 @@ function lrtRecibir(){
   try{ t=JSON.parse(localStorage.getItem('calc-lrt-transfer')||'null'); localStorage.removeItem('calc-lrt-transfer'); }catch(e){}
   if(!t||!(t.total>0)||(t.destino!=='capact'&&t.destino!=='dem')||!(Date.now()-t.ts<10*60*1000)) return;
   var p=mzPanel();
+  HUBO_USO=true;
   ge(p+'-'+t.destino).value=t.total.toFixed(2);
   upd(p);
   var m=ge(p+'-'+t.destino+'-lrt');

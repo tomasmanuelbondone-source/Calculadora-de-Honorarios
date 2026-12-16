@@ -25,6 +25,9 @@ a{color:var(--ac)}
 .volver{color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:7px 14px;font-size:12.5px;font-weight:700;text-decoration:none}
 .volver:hover{background:rgba(255,255,255,.28)}
 .wrap{max-width:980px;margin:0 auto;padding:22px 16px 40px}
+.privacidad{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--ac-bg);border:1px solid var(--ac-bd);border-radius:var(--r);padding:8px 14px;font-size:12px;color:var(--ac-tx);margin-bottom:12px;line-height:1.5}
+.privacidad button{background:none;border:1px solid var(--ac-bd);border-radius:var(--r);padding:4px 11px;font-size:11.5px;font-weight:600;color:var(--ac-tx);cursor:pointer;font-family:var(--f)}
+.privacidad button:hover{background:#fff}
 .lead{background:var(--wh);border:1px solid var(--bd);border-radius:var(--rl);box-shadow:var(--sh);padding:14px 20px;font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:18px}
 .card{background:var(--wh);border:1px solid var(--bd);border-radius:var(--rl);box-shadow:var(--sh);padding:18px 22px;margin-bottom:16px}
 .ctit{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
@@ -70,7 +73,7 @@ details.det[open]>summary{margin-bottom:8px}
 @media print{
   @page{margin:14mm}
   body{background:#fff}
-  .topbar,.lead,.noprint{display:none !important}
+  .topbar,.lead,.privacidad,.noprint{display:none !important}
   .wrap{padding:0;max-width:none}
   .card{box-shadow:none;border:none;padding:0;margin-bottom:10px}
   .solo-print{display:block !important}
@@ -93,6 +96,7 @@ details.det[open]>summary{margin-bottom:8px}
 </div>
 
 <div class="wrap">
+<div class="privacidad"><span>🔒 Los datos que cargás quedan <b>solo en este navegador</b> y no se envían a ningún servidor. Autos, expediente y fecha de nacimiento ni siquiera se guardan.</span><button type="button" onclick="borrarDatosEquipo()">Borrar datos de este equipo</button></div>
 <div class="lead">Liquidá la indemnización por incapacidad de la LRT con el interés del art. 12 inc. 2 calculado según el fallo «Romero» del TSJ: sumatoria lineal de las variaciones del RIPTE No Decreciente entre la PMI y la fecha de liquidación. Cargá los datos del caso y el VIB (o los haberes para calcularlo); el resultado se actualiza solo.</div>
 
 <div class="card noprint">
@@ -2691,9 +2695,23 @@ function hoy(){ var d=new Date(); return Date.UTC(d.getFullYear(),d.getMonth(),d
 
 var ST={modo:'manual',haberes:{},R:null,E:null,VIBdet:null};
 var KEY='calc-lrt-v1';
-var CAMPOS=['autos','expte','nac','pmi','incap','caprest','liq','ingreso','finrel','itinere','fallec','vib'];
+/* Autos, expediente y fecha de nacimiento (datos personales) NO se guardan en el navegador. */
+var CAMPOS=['pmi','incap','caprest','liq','ingreso','finrel','itinere','fallec','vib'];
+
+/* No se escribe nada hasta que la persona usa la página (así «Borrar datos» no deja nada guardado). */
+var HUBO_USO=false;
+['input','change','click','keydown'].forEach(function(ev){ document.addEventListener(ev,function(){ HUBO_USO=true; },true); });
+function borrarDatosEquipo(){
+  if(!confirm('¿Borrar todos los datos guardados en este equipo? Se elimina la liquidación cargada y el caso de la calculadora de honorarios.')) return;
+  try{
+    Object.keys(localStorage).filter(function(k){return k.indexOf('calc-')===0;}).forEach(function(k){ localStorage.removeItem(k); });
+  }catch(e){}
+  HUBO_USO=false;
+  location.reload();
+}
 
 function guardar(){
+  if(!HUBO_USO) return;
   try{
     var s={modo:ST.modo,haberes:ST.haberes};
     CAMPOS.forEach(function(id){ s[id]=ge(id).value; });
@@ -2703,6 +2721,11 @@ function guardar(){
 function cargar(){
   var s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
   if(s){
+    /* versiones anteriores guardaban autos, expediente y fecha de nacimiento: se eliminan */
+    if(s.autos!=null||s.expte!=null||s.nac!=null){
+      delete s.autos; delete s.expte; delete s.nac;
+      try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+    }
     CAMPOS.forEach(function(id){ if(s[id]!=null) ge(id).value=s[id]; });
     ST.modo=(s.modo==='haberes')?'haberes':'manual';
     ST.haberes=s.haberes||{};
@@ -2891,7 +2914,7 @@ function copiarTabla(id,msgId){
 function usarEn(destino){
   var R=ST.R, e=ST.E; if(!R) return;
   var paquete={destino:destino,ts:Date.now(),total:R.G36,
-    resumen:{autos:ge('autos').value,expte:ge('expte').value,pmi:e.pmi,liq:e.liq,vib:R.vib,I11:R.I11,I7:R.I7,G23:R.G23,G28:R.G28,G32:R.G32,G33:R.G33,G34:R.G34,G36:R.G36,itinere:e.itinere}};
+    resumen:{pmi:e.pmi,liq:e.liq,vib:R.vib,I11:R.I11,I7:R.I7,G23:R.G23,G28:R.G28,G32:R.G32,G33:R.G33,G34:R.G34,G36:R.G36,itinere:e.itinere}};
   try{ localStorage.setItem('calc-lrt-transfer',JSON.stringify(paquete)); }catch(err){}
   location.href='index.html';
 }
